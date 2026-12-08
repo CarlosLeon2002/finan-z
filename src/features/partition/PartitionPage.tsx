@@ -11,21 +11,32 @@ import {
 } from '../../domain/budget'
 import { nextPayday } from '../../domain/income'
 import { buildSmartAlerts } from '../../domain/insights'
-import { computeTotals } from '../../domain/partition'
+import {
+  collectSavingsEntries,
+  computeTotals,
+  type LinkedSavingsEntry,
+} from '../../domain/partition'
 import { useNumberInput } from '../../hooks/useNumberInput'
 import { cn } from '../../lib/cn'
-import type { BudgetMode, ExpenseCategory, PayFrequency } from '../../types'
+import type {
+  BudgetMode,
+  CategoryPreset,
+  ExpenseCategory,
+  PayFrequency,
+} from '../../types'
 import { AnimatedNumber } from '../../components/ui/AnimatedNumber'
 import { Button } from '../../components/ui/Button'
 import { Card, SectionHeader } from '../../components/ui/Card'
 import { AffixedInput, Field, Input, Select } from '../../components/ui/Field'
-import { EmptyState } from '../../components/ui/Feedback'
+import { Badge, EmptyState } from '../../components/ui/Feedback'
 import { Modal } from '../../components/ui/Modal'
 import { SegmentedControl } from '../../components/ui/SegmentedControl'
 import {
   CalendarIcon,
+  CheckIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  LockIcon,
   PencilIcon,
   PlusIcon,
   TrashIcon,
@@ -41,22 +52,52 @@ interface CategoryRowProps {
   onEdit: () => void
   onRemove: () => void
   onAmount: (value: number) => void
+  onTogglePaid: () => void
 }
 
-function CategoryRow({ category, share, onEdit, onRemove, onAmount }: CategoryRowProps) {
-  const { t, formatPercent, currencySymbol } = useI18n()
+function CategoryRow({
+  category,
+  share,
+  onEdit,
+  onRemove,
+  onAmount,
+  onTogglePaid,
+}: CategoryRowProps) {
+  const { t, formatPercent, formatDate, currencySymbol } = useI18n()
   const amount = useNumberInput(category.amount, onAmount)
 
   const label = category.label || t(`presets.${category.preset}.label`)
 
   return (
     <li
+      data-row="category"
+      data-category-id={category.id}
       className={cn(
-        'rounded-2xl border bg-surface p-3 transition-colors',
-        category.amount > 0 ? 'border-border' : 'border-dashed border-border',
+        'rounded-2xl border p-3 transition-colors',
+        category.paid
+          ? 'border-success/30 bg-success-soft/40'
+          : category.amount > 0
+            ? 'border-border bg-surface'
+            : 'border-dashed border-border',
       )}
     >
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2.5">
+        <button
+          type="button"
+          onClick={onTogglePaid}
+          aria-pressed={category.paid}
+          aria-label={category.paid ? t('partition.markPending') : t('partition.markPaid')}
+          title={category.paid ? t('partition.markPending') : t('partition.markPaid')}
+          className={cn(
+            'grid h-6 w-6 shrink-0 place-items-center rounded-full border transition',
+            category.paid
+              ? 'border-success bg-success text-white shadow-sm shadow-success/30'
+              : 'border-border bg-surface text-transparent hover:border-primary hover:text-primary/40',
+          )}
+        >
+          <CheckIcon className="h-3.5 w-3.5" strokeWidth={2.8} />
+        </button>
+
         <span
           className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-lg"
           style={{ backgroundColor: `${category.color}26` }}
@@ -66,28 +107,22 @@ function CategoryRow({ category, share, onEdit, onRemove, onAmount }: CategoryRo
 
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium text-text">{label}</p>
-          <p className="truncate text-xs text-muted">{t(`presets.${category.preset}.hint`)}</p>
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted">
+            <span className="truncate">{t(`presets.${category.preset}.hint`)}</span>
+            <span aria-hidden="true">·</span>
+            <span className="inline-flex shrink-0 items-center gap-1">
+              <CalendarIcon className="h-3 w-3" />
+              {formatDate(category.date)}
+            </span>
+          </p>
         </div>
 
-        <button
-          type="button"
-          onClick={onEdit}
-          aria-label={t('partition.editCategory')}
-          className="rounded-xl p-2 text-muted transition hover:bg-surface-2 hover:text-text"
-        >
-          <PencilIcon className="h-4.5 w-4.5" />
-        </button>
-        <button
-          type="button"
-          onClick={onRemove}
-          aria-label={t('partition.removeCategory')}
-          className="rounded-xl p-2 text-muted transition hover:bg-danger-soft hover:text-on-danger-soft"
-        >
-          <TrashIcon className="h-4.5 w-4.5" />
-        </button>
+        <Badge tone={category.paid ? 'success' : 'warning'} className="shrink-0">
+          {category.paid ? t('partition.paid') : t('partition.pending')}
+        </Badge>
       </div>
 
-      <div className="mt-2.5 flex items-center gap-3">
+      <div className="mt-2.5 flex items-center gap-2">
         <AffixedInput
           inputMode="decimal"
           prefix={currencySymbol}
@@ -97,12 +132,116 @@ function CategoryRow({ category, share, onEdit, onRemove, onAmount }: CategoryRo
           aria-label={`${label} · ${t('common.amount')}`}
           className="h-10"
         />
-        <span className="w-16 shrink-0 text-right text-sm font-medium text-muted">
+        <span className="w-12 shrink-0 text-right text-sm font-medium text-muted">
           {formatPercent(share)}
+        </span>
+        <button
+          type="button"
+          onClick={onEdit}
+          aria-label={t('partition.editCategory')}
+          className="shrink-0 rounded-xl p-2 text-muted transition hover:bg-surface-2 hover:text-text"
+        >
+          <PencilIcon className="h-4.5 w-4.5" />
+        </button>
+        <button
+          type="button"
+          onClick={onRemove}
+          aria-label={t('partition.removeCategory')}
+          className="shrink-0 rounded-xl p-2 text-muted transition hover:bg-danger-soft hover:text-on-danger-soft"
+        >
+          <TrashIcon className="h-4.5 w-4.5" />
+        </button>
+      </div>
+    </li>
+  )
+}
+
+interface LinkedSavingsRowProps {
+  entry: LinkedSavingsEntry
+}
+
+/** Aporte de ahorro mostrado como movimiento bloqueado (se edita en Ahorrar). */
+function LinkedSavingsRow({ entry }: LinkedSavingsRowProps) {
+  const { t, formatDate, formatMoney } = useI18n()
+
+  return (
+    <li
+      data-row="savings"
+      data-goal-id={entry.goalId}
+      className="rounded-2xl border border-dashed border-primary/30 bg-primary-soft/25 p-3"
+    >
+      <div className="flex items-center gap-2.5">
+        <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-surface text-primary-strong">
+          <LockIcon className="h-3.5 w-3.5" />
+        </span>
+        <span
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-lg"
+          style={{ backgroundColor: `${entry.color}26` }}
+        >
+          {entry.emoji}
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-medium text-text">{entry.label}</p>
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted">
+            <span>{formatDate(entry.date)}</span>
+            <span aria-hidden="true">·</span>
+            <span>{t('partition.lockedEntry')}</span>
+          </p>
+        </div>
+        <Badge tone="success" className="shrink-0">
+          {t('partition.linkedBadge')}
+        </Badge>
+      </div>
+      <div className="mt-2 flex items-center justify-end">
+        <span className="figure text-sm font-semibold text-text">
+          {formatMoney(entry.amount)}
         </span>
       </div>
     </li>
   )
+}
+
+type StatusFilter = 'all' | 'paid' | 'pending'
+type SortValue =
+  | 'date-desc'
+  | 'date-asc'
+  | 'name-asc'
+  | 'name-desc'
+  | 'amount-desc'
+  | 'amount-asc'
+
+type BudgetRow =
+  | { kind: 'category'; id: string; category: ExpenseCategory }
+  | { kind: 'savings'; id: string; entry: LinkedSavingsEntry }
+
+function rowLabel(row: BudgetRow, t: ReturnType<typeof useI18n>['t']): string {
+  if (row.kind === 'savings') return row.entry.label
+  return row.category.label || t(`presets.${row.category.preset}.label`)
+}
+
+function rowAmount(row: BudgetRow): number {
+  return row.kind === 'savings' ? row.entry.amount : row.category.amount
+}
+
+function rowDate(row: BudgetRow): string {
+  return row.kind === 'savings' ? row.entry.date : row.category.date
+}
+
+function compareRows(a: BudgetRow, b: BudgetRow, sort: SortValue, t: ReturnType<typeof useI18n>['t']): number {
+  switch (sort) {
+    case 'date-asc':
+      return rowDate(a) < rowDate(b) ? -1 : rowDate(a) > rowDate(b) ? 1 : 0
+    case 'name-asc':
+      return rowLabel(a, t).localeCompare(rowLabel(b, t), undefined, { sensitivity: 'base' })
+    case 'name-desc':
+      return rowLabel(b, t).localeCompare(rowLabel(a, t), undefined, { sensitivity: 'base' })
+    case 'amount-asc':
+      return rowAmount(a) - rowAmount(b)
+    case 'amount-desc':
+      return rowAmount(b) - rowAmount(a)
+    default:
+      return rowDate(a) < rowDate(b) ? 1 : rowDate(a) > rowDate(b) ? -1 : 0
+  }
 }
 
 /**
@@ -128,11 +267,64 @@ export function PartitionPage() {
   const [editingId, setEditingId] = useState<string | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [removeMonthOpen, setRemoveMonthOpen] = useState(false)
+  const [filterPreset, setFilterPreset] = useState<'all' | CategoryPreset>('all')
+  const [filterStatus, setFilterStatus] = useState<StatusFilter>('all')
+  const [sort, setSort] = useState<SortValue>('date-desc')
+  const [search, setSearch] = useState('')
 
   const view = resolveBudget(state)
   const totals = computeTotals(view.categories, view.income)
   const editing = view.categories.find((category) => category.id === editingId) ?? null
   const needsMonth = view.isVariable && !view.month
+
+  const linkedEntries = collectSavingsEntries(state.goals, view.monthKey)
+  const linkedTotal = linkedEntries.reduce((sum, entry) => sum + entry.amount, 0)
+  const paidCount = view.categories.filter((category) => category.paid).length
+  const presetOptions = [
+    ...new Set([
+      ...view.categories.map((category) => category.preset),
+      ...(linkedEntries.length > 0 ? (['savings'] as CategoryPreset[]) : []),
+    ]),
+  ]
+
+  const rows: BudgetRow[] = [
+    ...view.categories.map<BudgetRow>((category) => ({
+      kind: 'category',
+      id: category.id,
+      category,
+    })),
+    ...linkedEntries.map<BudgetRow>((entry) => ({
+      kind: 'savings',
+      id: entry.id,
+      entry,
+    })),
+  ]
+    .filter((row) => {
+      if (filterPreset !== 'all') {
+        const matches =
+          row.kind === 'savings'
+            ? filterPreset === 'savings'
+            : row.category.preset === filterPreset
+        if (!matches) return false
+      }
+      if (filterStatus !== 'all') {
+        const paid = row.kind === 'savings' ? true : row.category.paid
+        if (filterStatus === 'paid' ? !paid : paid) return false
+      }
+      const term = search.trim().toLocaleLowerCase()
+      if (term && !rowLabel(row, t).toLocaleLowerCase().includes(term)) return false
+      return true
+    })
+    .sort((a, b) => compareRows(a, b, sort, t))
+
+  const filtersActive =
+    filterPreset !== 'all' || filterStatus !== 'all' || search.trim().length > 0
+
+  const clearFilters = () => {
+    setFilterPreset('all')
+    setFilterStatus('all')
+    setSearch('')
+  }
 
   const alerts = buildSmartAlerts(state, view, {
     money: formatMoney,
@@ -192,6 +384,10 @@ export function PartitionPage() {
     }
     setSelectedId((current) => (current === id ? null : current))
     setDialogOpen(false)
+  }
+
+  const togglePaid = (category: ExpenseCategory) => {
+    saveCategory({ ...category, paid: !category.paid })
   }
 
   const handleModeChange = (mode: BudgetMode) => {
@@ -505,6 +701,7 @@ export function PartitionPage() {
                 centerLabel: t('partition.chartCenter'),
                 gaugeOf: t('partition.gaugeOf'),
                 availableLabel: t('partition.stackedAvailable'),
+                otherLabel: t('partition.chartOther'),
               }}
               ariaSummary={slices
                 .map((slice) => `${slice.label} ${formatMoney(slice.amount)}`)
@@ -560,17 +757,90 @@ export function PartitionPage() {
           title={t('partition.categories')}
           description={view.isVariable ? monthName : t('partition.categoriesHint')}
           action={
-            <Button
-              size="sm"
-              variant="secondary"
-              icon={<PlusIcon className="h-4 w-4" />}
-              onClick={openCreate}
-              disabled={needsMonth}
-            >
-              {t('partition.addCategory')}
-            </Button>
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              {view.categories.length > 0 ? (
+                <Badge tone={paidCount === view.categories.length ? 'success' : 'neutral'}>
+                  {paidCount}/{view.categories.length} {t('partition.paid').toLocaleLowerCase(locale)}
+                </Badge>
+              ) : null}
+              <Button
+                size="sm"
+                variant="secondary"
+                icon={<PlusIcon className="h-4 w-4" />}
+                onClick={openCreate}
+                disabled={needsMonth}
+              >
+                {t('partition.addCategory')}
+              </Button>
+            </div>
           }
         />
+
+        {!needsMonth && (view.categories.length > 0 || linkedEntries.length > 0) ? (
+          <div className="mb-4 rounded-2xl border border-border bg-surface-2/70 p-3">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted">
+                {t('partition.filtersTitle')}
+              </p>
+              {filtersActive ? (
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="text-xs font-medium text-primary-strong underline-offset-4 hover:underline"
+                >
+                  {t('partition.clearFilters')}
+                </button>
+              ) : null}
+            </div>
+            <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+              <Input
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder={`${t('common.name')}…`}
+                aria-label={t('common.name')}
+                className="h-10"
+              />
+              <Select
+                value={filterPreset}
+                onChange={(event) =>
+                  setFilterPreset(event.target.value as 'all' | CategoryPreset)
+                }
+                aria-label={t('partition.filterCategory')}
+                className="h-10"
+              >
+                <option value="all">{t('partition.allCategories')}</option>
+                {presetOptions.map((preset) => (
+                  <option key={preset} value={preset}>
+                    {t(`presets.${preset}.label`)}
+                  </option>
+                ))}
+              </Select>
+              <Select
+                value={filterStatus}
+                onChange={(event) => setFilterStatus(event.target.value as StatusFilter)}
+                aria-label={t('partition.filterStatus')}
+                className="h-10"
+              >
+                <option value="all">{t('partition.allStatuses')}</option>
+                <option value="paid">{t('partition.paid')}</option>
+                <option value="pending">{t('partition.pending')}</option>
+              </Select>
+              <Select
+                value={sort}
+                onChange={(event) => setSort(event.target.value as SortValue)}
+                aria-label={t('partition.sortBy')}
+                className="h-10"
+              >
+                <option value="date-desc">{t('partition.sortDateDesc')}</option>
+                <option value="date-asc">{t('partition.sortDateAsc')}</option>
+                <option value="name-asc">{t('partition.sortNameAsc')}</option>
+                <option value="name-desc">{t('partition.sortNameDesc')}</option>
+                <option value="amount-desc">{t('partition.sortAmountDesc')}</option>
+                <option value="amount-asc">{t('partition.sortAmountAsc')}</option>
+              </Select>
+            </div>
+          </div>
+        ) : null}
 
         {needsMonth ? (
           <EmptyState
@@ -583,7 +853,7 @@ export function PartitionPage() {
               </Button>
             }
           />
-        ) : view.categories.length === 0 ? (
+        ) : view.categories.length === 0 && linkedEntries.length === 0 ? (
           <EmptyState
             emoji="🥧"
             title={t('partition.emptyTitle')}
@@ -594,20 +864,42 @@ export function PartitionPage() {
               </Button>
             }
           />
+        ) : rows.length === 0 ? (
+          <p className="rounded-2xl border border-dashed border-border px-4 py-8 text-center text-sm text-muted">
+            {t('partition.filteredEmpty')}
+          </p>
         ) : (
           <ul className="space-y-3">
-            {view.categories.map((category) => (
-              <CategoryRow
-                key={category.id}
-                category={category}
-                share={totals.assigned > 0 ? category.amount / totals.assigned : 0}
-                onEdit={() => openEdit(category.id)}
-                onRemove={() => handleRemove(category.id)}
-                onAmount={(value) => saveCategory({ ...category, amount: value })}
-              />
-            ))}
+            {rows.map((row) =>
+              row.kind === 'category' ? (
+                <CategoryRow
+                  key={row.id}
+                  category={row.category}
+                  share={
+                    totals.assigned > 0 ? Math.max(0, row.category.amount) / totals.assigned : 0
+                  }
+                  onEdit={() => openEdit(row.category.id)}
+                  onRemove={() => handleRemove(row.category.id)}
+                  onAmount={(value) => saveCategory({ ...row.category, amount: value })}
+                  onTogglePaid={() => togglePaid(row.category)}
+                />
+              ) : (
+                <LinkedSavingsRow key={row.id} entry={row.entry} />
+              ),
+            )}
           </ul>
         )}
+
+        {linkedEntries.length > 0 ? (
+          <div className="mt-3 flex items-start gap-2.5 rounded-xl border border-primary/25 bg-primary-soft/25 px-3.5 py-2.5 text-xs leading-relaxed text-muted">
+            <LockIcon className="mt-0.5 h-4 w-4 shrink-0 text-primary-strong" />
+            <p>
+              <span className="font-semibold text-text">{t('partition.linkedSavings')}:</span>{' '}
+              <span className="figure font-semibold text-text">{formatMoney(linkedTotal)}</span>.{' '}
+              {t('partition.linkedSavingsHint')}
+            </p>
+          </div>
+        ) : null}
       </Card>
 
       <CategoryDialog

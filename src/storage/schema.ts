@@ -13,6 +13,7 @@ import type {
 } from '../types'
 import { ACCENT_IDS, CHART_STYLES, CURRENCY_CODES } from '../types'
 import { createDefaultState } from '../domain/defaults'
+import { todayISO } from '../lib/dates'
 
 /**
  * Validación del estado guardado y de los respaldos.
@@ -134,6 +135,10 @@ function parseCategory(value: unknown): ExpenseCategory | null {
   if (!isText(value.emoji, 1, 32)) return null
   if (typeof value.color !== 'string' || !COLOR_RE.test(value.color)) return null
   if (!isAmount(value.amount)) return null
+  // Campos incorporados en v1.3: los respaldos anteriores no los traen y se
+  // completan con valores seguros; si vienen, deben ser válidos.
+  if (value.paid !== undefined && typeof value.paid !== 'boolean') return null
+  if (value.date !== undefined && !isISODate(value.date)) return null
 
   return {
     id: value.id,
@@ -142,6 +147,8 @@ function parseCategory(value: unknown): ExpenseCategory | null {
     emoji: value.emoji,
     color: value.color,
     amount: value.amount,
+    paid: value.paid === true,
+    date: isISODate(value.date) ? value.date : todayISO(),
   }
 }
 

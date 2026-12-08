@@ -1,4 +1,4 @@
-// Verifica el branding "Finan-Z" en la cabecera y captura el acento V-Rock.
+// Verifica el branding "Financ-ING" en la cabecera y captura el acento V-Rock.
 import puppeteer from 'puppeteer'
 
 const BASE = process.argv[2] ?? 'http://localhost:4173/'

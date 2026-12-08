@@ -115,6 +115,10 @@ export interface ExpenseCategory {
   emoji: string
   color: string
   amount: number
+  /** Estado del pago: `false` = pendiente, `true` = pagado. */
+  paid: boolean
+  /** Fecha de registro del gasto: `YYYY-MM-DD`. */
+  date: string
 }
 
 export type ObjectiveKey =

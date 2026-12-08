@@ -12,6 +12,10 @@ dist
 dist-ssr
 *.local
 
+# Archivos locales de trabajo (el logo de la app vive en public/brand)
+/financING-logo.jpg
+/prompts-app.txt
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

@@ -9,20 +9,23 @@ import { APP_VERSION } from '../../lib/appVersion'
  * estructurado entre marcadores. La firma SHA-256 cubre el JSON exacto, así que
  * cualquier edición, corte o pegado incompleto se detecta antes de restaurar.
  *
- *   # FINAN-Z:BACKUP:1
+ *   # FINANC-ING:BACKUP:1
  *   # GENERATED:2026-10-21T...
  *   # CHECKSUM:sha256:<64 hex>
  *   # PAYLOAD-BEGIN
- *   { "format": "finan-z/backup", ... }
+ *   { "format": "financ-ing/backup", ... }
  *   # PAYLOAD-END
  */
 
-export const BACKUP_MARKER = '# FINAN-Z:BACKUP:1'
+export const BACKUP_MARKER = '# FINANC-ING:BACKUP:1'
+/** Cabecera de la versión anterior: se acepta para no perder copias antiguas. */
+export const LEGACY_BACKUP_MARKER = '# FINAN-Z:BACKUP:1'
 export const BACKUP_CHECKSUM_PREFIX = '# CHECKSUM:sha256:'
 export const BACKUP_GENERATED_PREFIX = '# GENERATED:'
 export const BACKUP_BEGIN = '# PAYLOAD-BEGIN'
 export const BACKUP_END = '# PAYLOAD-END'
-export const BACKUP_FORMAT = 'finan-z/backup'
+export const BACKUP_FORMAT = 'financ-ing/backup'
+const LEGACY_BACKUP_FORMAT = 'finan-z/backup'
 export const BACKUP_FORMAT_VERSION = 1
 export const MAX_BACKUP_BYTES = 8 * 1024 * 1024
 
@@ -110,12 +113,13 @@ export async function parseBackupText(text: string): Promise<BackupPreview> {
   }
 
   const lines = text.replace(/\r\n?/g, '\n').split('\n')
-  const markerIndex = lines.findIndex((line) => line.trim() === BACKUP_MARKER)
+  const markers = new Set([BACKUP_MARKER, LEGACY_BACKUP_MARKER])
+  const markerIndex = lines.findIndex((line) => markers.has(line.trim()))
   if (markerIndex < 0) throw new BackupError('notBackup')
 
   // Un archivo con dos cabeceras es ambiguo: no se intenta adivinar.
   const duplicateHeader = lines.some(
-    (line, index) => index > markerIndex && line.trim() === BACKUP_MARKER,
+    (line, index) => index > markerIndex && markers.has(line.trim()),
   )
   if (duplicateHeader) throw new BackupError('corrupt')
 
@@ -150,7 +154,9 @@ export async function parseBackupText(text: string): Promise<BackupPreview> {
   }
 
   if (!isRecord(parsed)) throw new BackupError('corrupt')
-  if (parsed.format !== BACKUP_FORMAT) throw new BackupError('notBackup')
+  if (parsed.format !== BACKUP_FORMAT && parsed.format !== LEGACY_BACKUP_FORMAT) {
+    throw new BackupError('notBackup')
+  }
   if (parsed.formatVersion !== BACKUP_FORMAT_VERSION) {
     throw new BackupError('unsupported')
   }

@@ -1,4 +1,4 @@
-# Finan-Z
+# Financ-ING
 
 PWA personal para organizar tu dinero: registra tu ingreso, reparte tus gastos,
 crea metas de ahorro con plazo y forma de ahorro, y recibe un consejo cada día.
@@ -31,6 +31,24 @@ dispositivo y la app funciona sin conexión.
 - **Ajustes**: idioma (español hispanoamericano / inglés de EE. UU.), moneda,
   copias `.txt` que se comprueban antes de restaurar, repetición de la
   introducción, reinicio de datos e instalación como app (PWA).
+
+## Novedades de la versión 1.3.0-beta.1
+
+> Beta pública: la app ya se puede usar, pero la versión 1.3 todavía está en
+> desarrollo y puede recibir cambios antes de su lanzamiento final.
+
+- **Nueva identidad Financ-ING**: nombre, logo, favicon, manifest PWA y textos
+  actualizados con la nueva marca.
+- **Ahorros vinculados al presupuesto**: cada aporte a una meta aparece como
+  movimiento bloqueado en la partición del mes; solo se edita desde Ahorrar.
+- **Checklist de pagos**: marca cada gasto como pagado o pendiente con
+  confirmación visual inmediata.
+- **Filtros y orden**: busca por nombre y filtra por categoría, estado de pago,
+  fecha o monto (ascendente y descendente).
+- **Gráficas para muchos datos**: las categorías pequeñas se agrupan en “Otros”
+  y las leyendas son desplazables e interactivas.
+- **Compatibilidad**: las copias de versiones anteriores siguen restaurándose y
+  los datos guardados se completan sin perder información.
 
 ## Novedades de la versión 1.2.1
 
@@ -114,7 +132,7 @@ src/
   moderno, propio de herramientas financieras.
 - **Sistema de acentos**: el color de marca vive en `theme/accents.ts` (fuente
   única) y se aplica como tokens `--color-primary*` sobre `<html>`. Hay 8
-  presets —Verde Finan-Z (por defecto), V-Rock (rosa pastel), Océano, Menta,
+  presets —Verde Financ-ING (por defecto), V-Rock (rosa pastel), Océano, Menta,
   Violeta, Ámbar, Rosa y Grafito— con versiones claro/oscuro. `onPrimary` se
   calcula por contraste para que el texto de los botones siempre se lea. Las
   gráficas usan la misma paleta. V-Rock y el verde añaden un lavado suave al
