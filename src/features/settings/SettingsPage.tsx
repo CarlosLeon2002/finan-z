@@ -181,7 +181,7 @@ function AccentPicker({
             </span>
             <span
               className={cn(
-                'w-full truncate text-center text-[10px] leading-tight',
+                'w-full break-words text-center text-[10px] leading-tight',
                 isActive ? 'font-semibold text-on-primary-soft' : 'text-muted',
               )}
             >

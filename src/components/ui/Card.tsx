@@ -27,13 +27,13 @@ interface SectionHeaderProps {
 export function SectionHeader({ title, description, action }: SectionHeaderProps) {
   return (
     <div className="mb-6 flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
-      <div className="min-w-0 flex-1 basis-60">
+      <div className="min-w-0 flex-1 basis-44 sm:basis-60">
         <h2 className="text-xl font-semibold tracking-tight text-text">{title}</h2>
         {description ? (
           <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-muted">{description}</p>
         ) : null}
       </div>
-      {action ? <div className="shrink-0">{action}</div> : null}
+      {action ? <div className="min-w-0">{action}</div> : null}
     </div>
   )
 }

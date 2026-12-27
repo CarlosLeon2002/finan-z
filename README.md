@@ -32,6 +32,22 @@ dispositivo y la app funciona sin conexión.
   copias `.txt` que se comprueban antes de restaurar, repetición de la
   introducción, reinicio de datos e instalación como app (PWA).
 
+## Novedades de la versión 1.3.3.2
+
+- **Auditoría móvil**: sin desborde horizontal a 320px en Presupuesto; la
+  barra del mes ya no trunca la fecha de cobro.
+- **FAB que estorba menos**: más chico, con el glifo en ámbar sobre la
+  superficie del tema (contraste correcto en verde y V-Rock) y se oculta al
+  bajar con el scroll, volviendo al subir.
+- **La gráfica manda**: los avisos van debajo de ella y recomiendan un solo
+  método, sin texto cortado; el estado Pagado/Pendiente usa tonos de texto
+  con contraste AA y la leyenda se desvanece abajo para insinuar el scroll.
+- **Detalles finos**: el saludo ya no se parte en el guion a 360px; las
+  etiquetas segmentadas no se truncan a 320px; el icono maskable no tiene
+  esquinas blancas; con exceso, el centro de la gráfica no resta en negativo;
+  el catálogo de métodos abre con tres y despliega el resto a pedido; y la
+  copy quedó sin «al instante», exclamaciones de más ni emojis de relleno.
+
 ## Novedades de la versión 1.3.3.1
 
 - **Remaster visual**: Ahorrar y Presupuesto como una libreta abierta

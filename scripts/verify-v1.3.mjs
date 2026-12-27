@@ -192,6 +192,14 @@ try {
     () => Boolean(document.querySelector('.chart-tooltip.is-visible')),
   )
   log('tooltip: se esconde al hacer scroll', !tooltipAfterScroll)
+  log(
+    'FAB: se oculta al bajar con el scroll',
+    await page.evaluate(() =>
+      (document.querySelector('button[aria-label="Consejo del día"]')?.className ?? '').includes(
+        'opacity-0',
+      ),
+    ),
+  )
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
   await sleep(250)
 

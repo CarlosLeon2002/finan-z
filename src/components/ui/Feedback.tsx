@@ -101,14 +101,13 @@ export function Chip({ selected, onClick, icon, children, className }: ChipProps
 }
 
 interface EmptyStateProps {
-  emoji?: string
   title: string
   description?: string
   action?: ReactNode
   className?: string
 }
 
-export function EmptyState({ emoji, title, description, action, className }: EmptyStateProps) {
+export function EmptyState({ title, description, action, className }: EmptyStateProps) {
   return (
     <div
       className={cn(
@@ -116,7 +115,6 @@ export function EmptyState({ emoji, title, description, action, className }: Emp
         className,
       )}
     >
-      {emoji ? <span className="mb-4 text-3xl opacity-70">{emoji}</span> : null}
       <p className="text-sm font-semibold text-text">{title}</p>
       {description ? <p className="mt-1 max-w-sm text-sm leading-relaxed text-muted">{description}</p> : null}
       {action ? <div className="mt-4">{action}</div> : null}

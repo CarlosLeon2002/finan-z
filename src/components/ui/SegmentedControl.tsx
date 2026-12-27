@@ -45,14 +45,14 @@ export function SegmentedControl<T extends string>({
             aria-pressed={isActive}
             onClick={() => onChange(option.value)}
             className={cn(
-              'flex min-w-0 flex-auto items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-sm font-medium transition-all sm:px-3',
+              'flex min-w-0 flex-auto items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-[13px] font-medium transition-all sm:px-3 sm:text-sm',
               isActive
                 ? 'bg-surface text-primary-strong shadow-sm'
                 : 'text-muted hover:text-text',
             )}
           >
             {option.icon ? <span className="shrink-0">{option.icon}</span> : null}
-            <span className="truncate">{option.label}</span>
+            <span className="leading-tight">{option.label}</span>
           </button>
         )
       })}

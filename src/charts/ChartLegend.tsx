@@ -34,9 +34,19 @@ export function ChartLegend({
   return (
     <div
       className={cn(
-        'max-h-28 shrink-0 overflow-y-auto overscroll-contain rounded-xl border border-border/70 bg-surface-2/60 p-1',
+        'max-h-32 shrink-0 overflow-y-auto overscroll-contain rounded-xl border border-border/70 bg-surface-2/60 p-1',
         className,
       )}
+      style={
+        items.length > 4
+          ? {
+              WebkitMaskImage:
+                'linear-gradient(to bottom, black calc(100% - 16px), transparent 100%)',
+              maskImage:
+                'linear-gradient(to bottom, black calc(100% - 16px), transparent 100%)',
+            }
+          : undefined
+      }
     >
       <ul className="grid grid-cols-1 gap-0.5 sm:grid-cols-2">
         {items.map((item) => (

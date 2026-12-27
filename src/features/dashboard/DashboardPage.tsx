@@ -101,7 +101,7 @@ export function DashboardPage() {
     <div className="animate-fade-up space-y-8 md:space-y-10">
       {/* Encabezado editorial: saludo en texto, sin banner degradado. */}
       <section className="pt-2">
-        <h1 className="text-3xl font-semibold tracking-tight text-text sm:text-4xl">
+        <h1 className="text-balance text-[26px] font-semibold leading-tight tracking-tight text-text sm:text-4xl">
           {t(greetingKey(state.settings.onboardingCompletedAt, now))}
         </h1>
         <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-muted">
@@ -236,7 +236,6 @@ export function DashboardPage() {
 
           {goalRows.length === 0 ? (
             <EmptyState
-              emoji="🎯"
               title={t('savings.emptyTitle')}
               description={t('dashboard.goalsEmpty')}
               action={

@@ -14,7 +14,7 @@
  * 22 % en la cabecera (CSS) y 22 % en el favicon (clip del SVG).
  */
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -66,16 +66,25 @@ for (const [size, file] of [
 }
 
 // 3. Maskable: el cuadrado verde completo. El símbolo queda al ≈60 %, dentro
-//    de la zona segura circular, y el borde es el verde continuo del original.
-magick([
-  SOURCE,
-  '-crop',
-  '854x854+85+85',
-  '+repage',
-  '-resize',
-  '512x512',
-  join(ICONS, 'icon-maskable-512.png'),
-])
+//    de la zona segura circular. Las esquinas del recorte caerían fuera del
+//    cuadrado redondeado del logo (triángulos blancos): se rellenan estirando
+//    bandas de verde puro de arriba/abajo del mismo logo, sin costura visible.
+const maskableBase = join(CACHE, 'maskable-base.png')
+magick([SOURCE, '-crop', '854x854+85+85', '+repage', maskableBase])
+const fillBand = (crop, resize, gravity) => {
+  const band = join(CACHE, 'maskable-band.png')
+  const onto = join(CACHE, 'maskable-next.png')
+  magick([SOURCE, '-crop', crop, '+repage', '-resize', resize, band])
+  magick([maskableBase, band, '-gravity', gravity, '-geometry', '+0+0', '-composite', onto])
+  renameSync(onto, maskableBase)
+}
+// Parche por esquina (170×170): verde puro del borde adyacente, estirado en
+// vertical. Horizontalmente conserva la columna de origen en el borde interior.
+fillBand('170x60+255+85', '170x170!', 'northwest')
+fillBand('170x60+769+85', '170x170!', 'northeast')
+fillBand('170x60+85+850', '170x170!', 'southwest')
+fillBand('170x60+769+850', '170x170!', 'southeast')
+magick([maskableBase, '-resize', '512x512', join(ICONS, 'icon-maskable-512.png')])
 console.log('ok icons/icon-maskable-512.png')
 
 // 4. iOS: cuadrado completo (el sistema aplica su propio redondeo).

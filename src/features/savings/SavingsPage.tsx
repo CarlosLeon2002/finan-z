@@ -187,6 +187,7 @@ export function SavingsPage() {
   const [editing, setEditing] = useState<SavingsGoal | null>(null)
   const [detailId, setDetailId] = useState<string | null>(null)
   const [showCatalog, setShowCatalog] = useState(false)
+  const [showAllMethods, setShowAllMethods] = useState(false)
   const [goalFilter, setGoalFilter] = useState<'all' | 'active' | 'overdue' | 'complete'>('all')
 
   const view = resolveBudget(state)
@@ -254,7 +255,6 @@ export function SavingsPage() {
 
       {goals.length === 0 ? (
         <EmptyState
-          emoji="🎯"
           title={t('savings.emptyTitle')}
           description={t('savings.emptyText')}
           action={
@@ -267,7 +267,7 @@ export function SavingsPage() {
         <>
           {/* Filtro compacto: una sola fila de chips con desplazamiento lateral. */}
           <div
-            className="no-scrollbar -mx-5 -mt-4 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:px-0"
+            className="no-scrollbar -mx-5 -mt-4 flex gap-2 overflow-x-auto px-5 pb-1 pe-16 sm:mx-0 sm:px-0 sm:pe-14"
             role="group"
             aria-label={t('dashboard.goalsTitle')}
           >
@@ -330,15 +330,22 @@ export function SavingsPage() {
             variant="ghost"
             size="sm"
             aria-expanded={showCatalog}
-            onClick={() => setShowCatalog((value) => !value)}
+            onClick={() => {
+              if (!showCatalog) setShowCatalog(true)
+              else if (!showAllMethods) setShowAllMethods(true)
+              else {
+                setShowCatalog(false)
+                setShowAllMethods(false)
+              }
+            }}
           >
-            {showCatalog ? t('common.close') : t('savings.allMethods')}
+            {showCatalog && showAllMethods ? t('common.close') : t('savings.allMethods')}
           </Button>
         </div>
 
         {showCatalog ? (
           <ul className="mt-3 divide-y divide-border/70">
-            {SAVINGS_METHODS.map((method) => (
+            {SAVINGS_METHODS.slice(0, showAllMethods ? SAVINGS_METHODS.length : 3).map((method) => (
               <li key={method.id} className="py-5">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <p className="text-[15px] font-medium text-text">{t(method.titleKey)}</p>

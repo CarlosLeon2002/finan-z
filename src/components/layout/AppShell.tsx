@@ -73,6 +73,20 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { route, navigate } = useRoute()
   const { isDark } = useTheme()
   const [tipOpen, setTipOpen] = useState(false)
+  const [fabHidden, setFabHidden] = useState(false)
+
+  // El FAB se esconde al bajar (deja libre el contenido) y vuelve al subir.
+  useEffect(() => {
+    let lastY = window.scrollY
+    const onScroll = () => {
+      const y = window.scrollY
+      if (y > lastY && y > 48) setFabHidden(true)
+      else if (y < lastY) setFabHidden(false)
+      lastY = y
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   // Consejo flotante: al abrir la app un día nuevo (si está activado en
   // Ajustes) y también si el día cambia con la app abierta. Se marca el día
@@ -200,7 +214,10 @@ export function AppShell({ children }: { children: ReactNode }) {
           title={t('tips.title')}
           onClick={() => setTipOpen(true)}
           style={{ bottom: 'calc(6.75rem + env(safe-area-inset-bottom))' }}
-          className="fixed right-4 z-40 grid h-14 w-14 place-items-center rounded-full border border-warning/40 bg-warning text-on-warning-soft shadow-[0_12px_28px_-12px_rgba(10,14,26,0.5)] transition hover:scale-105 active:scale-95 sm:right-6"
+          className={cn(
+            'fixed right-4 z-40 grid h-12 w-12 place-items-center rounded-full border border-warning/40 bg-surface text-warning shadow-[0_12px_28px_-12px_rgba(10,14,26,0.5)] transition hover:bg-warning-soft active:scale-95 sm:right-6',
+            fabHidden && 'pointer-events-none translate-y-3 opacity-0',
+          )}
         >
           <BulbIcon className="h-6 w-6" />
         </button>

@@ -47,7 +47,7 @@ export function SmartAlerts({
     <div className={cn('space-y-2.5', className)}>
       {visible.map((alert) => {
         const Icon = TONE_ICON[alert.tone]
-        const methods = alert.methodIds.map((id) => findMethod(id)).slice(0, 2)
+        const method = alert.methodIds[0] ? findMethod(alert.methodIds[0]) : null
 
         return (
           <div
@@ -63,20 +63,12 @@ export function SmartAlerts({
                   {t(alert.bodyKey, alert.vars)}
                 </p>
 
-                {methods.length > 0 ? (
-                  <div className="mt-2.5 rounded-xl border border-current/15 bg-surface/55 p-2.5">
-                    <p className="text-xs font-medium text-text">{t('alerts.recommend')}</p>
-                    <ul className="mt-1.5 space-y-1.5">
-                      {methods.map((method) => (
-                        <li key={method.id}>
-                          <p className="text-xs font-semibold text-text">{t(method.titleKey)}</p>
-                          <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-muted">
-                            {t(method.summaryKey)}
-                          </p>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
+                {method ? (
+                  <p className="mt-2 text-xs leading-relaxed">
+                    <span className="font-semibold">{t('alerts.recommend')}:</span>{' '}
+                    <span className="font-medium text-text">{t(method.titleKey)}</span>{' '}
+                    <span className="opacity-80">{t(method.summaryKey)}</span>
+                  </p>
                 ) : null}
 
                 {alert.action && onNavigate ? (

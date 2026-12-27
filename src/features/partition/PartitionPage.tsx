@@ -106,7 +106,7 @@ function CategoryRow({
             <span aria-hidden="true">·</span>
             <span className="shrink-0">{formatPercent(share)}</span>
             <span aria-hidden="true">·</span>
-            <span className={cn('shrink-0 font-medium', category.paid ? 'text-success' : 'text-warning')}>
+            <span className={cn('shrink-0 font-medium', category.paid ? 'text-on-success-soft' : 'text-on-warning-soft')}>
               {category.paid ? t('partition.paid') : t('partition.pending')}
             </span>
           </p>
@@ -423,7 +423,7 @@ export function PartitionPage() {
             </Button>
             <div className="min-w-0 text-center">
               <p className="truncate text-base font-semibold capitalize text-text">{monthName}</p>
-              <p className="mt-0.5 truncate text-xs text-muted">
+              <p className="mt-0.5 text-xs leading-relaxed text-muted">
                 {t('partition.totalsIncome')} {formatMoney(totals.income, 0)} · {t('partition.payday')}{' '}
                 {formatDate(nextPayday(state.income))}
               </p>
@@ -454,8 +454,6 @@ export function PartitionPage() {
           <p className="figure text-xl font-semibold text-text">{formatMoney(totals.income, 0)}</p>
         </section>
       )}
-
-      {alerts.length > 0 ? <SmartAlerts alerts={alerts} limit={1} /> : null}
 
         {/* Torta */}
         <section className="border-b border-border pb-8">
@@ -499,6 +497,8 @@ export function PartitionPage() {
             />
           </div>
         </section>
+
+      {alerts.length > 0 ? <SmartAlerts alerts={alerts} limit={1} /> : null}
 
       {/* Categorías */}
       <section className="min-w-0">
@@ -617,7 +617,6 @@ export function PartitionPage() {
 
         {needsMonth ? (
           <EmptyState
-            emoji="🗓️"
             title={t('partition.monthMissingTitle')}
             description={t('partition.monthMissingText')}
             action={
@@ -628,7 +627,6 @@ export function PartitionPage() {
           />
         ) : view.categories.length === 0 && linkedEntries.length === 0 ? (
           <EmptyState
-            emoji="🥧"
             title={t('partition.emptyTitle')}
             description={t('partition.emptyText')}
             action={
