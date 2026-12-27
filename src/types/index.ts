@@ -77,6 +77,10 @@ export interface Settings {
   onboardingCompletedAt: string | null
   /** Presupuesto fijo o presupuestos mensuales independientes. */
   budgetMode: BudgetMode
+  /** Mostrar el consejo del día automáticamente al abrir la app un día nuevo. */
+  dailyTipPopup: boolean
+  /** Botón flotante del consejo del día, anclado abajo a la derecha. */
+  showTipFab: boolean
   /** Mes visible en modo variable (`YYYY-MM`). */
   activeMonth: string | null
 }

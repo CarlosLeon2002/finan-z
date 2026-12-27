@@ -78,6 +78,14 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     setState((previous) => ({ ...previous, settings: { ...previous.settings, chartStyle } }))
   }, [])
 
+  const setDailyTipPopup = useCallback<AppStateValue['setDailyTipPopup']>((dailyTipPopup) => {
+    setState((previous) => ({ ...previous, settings: { ...previous.settings, dailyTipPopup } }))
+  }, [])
+
+  const setShowTipFab = useCallback<AppStateValue['setShowTipFab']>((showTipFab) => {
+    setState((previous) => ({ ...previous, settings: { ...previous.settings, showTipFab } }))
+  }, [])
+
   const setIncome = useCallback((patch: Partial<IncomeProfile>) => {
     setState((previous) => ({ ...previous, income: { ...previous.income, ...patch } }))
   }, [])
@@ -260,6 +268,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       setAccent,
       setThemeMode,
       setChartStyle,
+      setDailyTipPopup,
+      setShowTipFab,
       setIncome,
       upsertCategory,
       removeCategory,
@@ -286,6 +296,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       setAccent,
       setThemeMode,
       setChartStyle,
+      setDailyTipPopup,
+      setShowTipFab,
       setIncome,
       upsertCategory,
       removeCategory,

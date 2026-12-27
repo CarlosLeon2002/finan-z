@@ -27,6 +27,8 @@ export interface AppStateValue {
   setAccent: (accent: AccentId) => void
   setThemeMode: (mode: ThemeMode) => void
   setChartStyle: (style: ChartStyle) => void
+  setDailyTipPopup: (enabled: boolean) => void
+  setShowTipFab: (visible: boolean) => void
   setIncome: (patch: Partial<IncomeProfile>) => void
   upsertCategory: (category: ExpenseCategory) => void
   removeCategory: (id: string) => void

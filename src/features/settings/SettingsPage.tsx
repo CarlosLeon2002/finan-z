@@ -221,6 +221,46 @@ function useInstallPrompt(): [InstallPromptEvent | null, () => void] {
   return [promptEvent, install]
 }
 
+/** Fila con interruptor para ajustes sí/no (consejo automático, botón flotante). */
+function SettingsSwitch({
+  label,
+  hint,
+  checked,
+  onChange,
+}: {
+  label: string
+  hint: string
+  checked: boolean
+  onChange: (value: boolean) => void
+}) {
+  return (
+    <div className="flex items-center justify-between gap-4 border-t border-border pt-4">
+      <div className="min-w-0">
+        <p className="text-sm font-medium text-text">{label}</p>
+        <p className="mt-0.5 text-xs leading-relaxed text-muted">{hint}</p>
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        aria-label={label}
+        onClick={() => onChange(!checked)}
+        className={cn(
+          'h-6 w-11 shrink-0 rounded-full p-0.5 transition-colors',
+          checked ? 'bg-primary' : 'bg-border',
+        )}
+      >
+        <span
+          className={cn(
+            'block h-5 w-5 rounded-full bg-surface transition-transform',
+            checked && 'translate-x-5',
+          )}
+        />
+      </button>
+    </div>
+  )
+}
+
 /** Preferencias (idioma/moneda), datos locales, exportación e instalación. */
 interface ImportSummary {
   categories: number
@@ -237,6 +277,8 @@ export function SettingsPage() {
     setAccent,
     setThemeMode,
     setChartStyle,
+    setDailyTipPopup,
+    setShowTipFab,
     resetData,
     replaceState,
     replayOnboarding,
@@ -393,6 +435,19 @@ export function SettingsPage() {
             onChange={setAccent}
           />
         </Field>
+
+        <SettingsSwitch
+          label={t('settings.dailyTip')}
+          hint={t('settings.dailyTipHint')}
+          checked={state.settings.dailyTipPopup}
+          onChange={setDailyTipPopup}
+        />
+        <SettingsSwitch
+          label={t('settings.tipFab')}
+          hint={t('settings.tipFabHint')}
+          checked={state.settings.showTipFab}
+          onChange={setShowTipFab}
+        />
       </Card>
 
       {/* Visualizaciones */}
@@ -595,7 +650,7 @@ export function SettingsPage() {
             </div>
 
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.1em] text-muted">
+              <p className="text-xs font-semibold text-muted">
                 {t('settings.importContents')}
               </p>
               <div className="mt-2 grid grid-cols-3 gap-2">

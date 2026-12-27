@@ -9,11 +9,11 @@ interface ProgressBarProps {
   label?: string
 }
 
-const TONE_GRADIENT = {
-  primary: 'from-primary/70 to-primary',
-  success: 'from-success/70 to-success',
-  warning: 'from-warning/70 to-warning',
-  danger: 'from-danger/70 to-danger',
+const TONE_SOLID = {
+  primary: 'bg-primary',
+  success: 'bg-success',
+  warning: 'bg-warning',
+  danger: 'bg-danger',
 } as const
 
 export function ProgressBar({ value, tone = 'primary', className, label }: ProgressBarProps) {
@@ -31,8 +31,8 @@ export function ProgressBar({ value, tone = 'primary', className, label }: Progr
     >
       <div
         className={cn(
-          'h-full rounded-full bg-gradient-to-r transition-[width] duration-700 ease-out',
-          TONE_GRADIENT[tone],
+          'h-full rounded-full transition-[width] duration-700 ease-out',
+          TONE_SOLID[tone],
         )}
         style={{ width: `${percent}%` }}
       />
@@ -61,7 +61,7 @@ export function Badge({ tone = 'neutral', children, className }: BadgeProps) {
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium',
+        'inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium leading-relaxed',
         BADGE_CLASS[tone],
         className,
       )}
@@ -89,7 +89,7 @@ export function Chip({ selected, onClick, icon, children, className }: ChipProps
       className={cn(
         'inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-medium transition-all',
         selected
-          ? 'border-primary bg-primary-soft text-on-primary-soft shadow-sm'
+          ? 'border-primary bg-primary-soft text-on-primary-soft'
           : 'border-border bg-surface text-muted hover:border-primary/40 hover:text-text',
         className,
       )}
@@ -112,11 +112,11 @@ export function EmptyState({ emoji, title, description, action, className }: Emp
   return (
     <div
       className={cn(
-        'flex flex-col items-center justify-center rounded-2xl border border-dashed border-border px-6 py-10 text-center',
+        'flex flex-col items-center justify-center px-6 py-12 text-center',
         className,
       )}
     >
-      {emoji ? <span className="mb-3 text-4xl">{emoji}</span> : null}
+      {emoji ? <span className="mb-4 text-3xl opacity-70">{emoji}</span> : null}
       <p className="text-sm font-semibold text-text">{title}</p>
       {description ? <p className="mt-1 max-w-sm text-sm leading-relaxed text-muted">{description}</p> : null}
       {action ? <div className="mt-4">{action}</div> : null}

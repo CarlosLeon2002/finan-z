@@ -62,6 +62,7 @@ export function IncomeChart({
   const shareOfAssigned = (amount: number) =>
     formatPercent(assigned > 0 ? amount / assigned : 0)
   const shareOfIncome = (amount: number) => formatPercent(income > 0 ? amount / income : 0)
+  const centerSub = `${labels.availableLabel} ${formatAmount(available, 0)}`
 
   // Con muchas categorías, las más pequeñas se resumen en “Otros” para que la
   // gráfica conserve espacio, contraste y etiquetas legibles.
@@ -96,6 +97,7 @@ export function IncomeChart({
         income={income}
         centerValue={centerValue}
         centerLabel={labels.gaugeOf}
+        centerSub={centerSub}
         emptyLabel={labels.emptyLabel}
         ariaSummary={ariaSummary}
         className={className}
@@ -127,6 +129,7 @@ export function IncomeChart({
       total={assigned}
       centerValue={centerValue}
       centerLabel={labels.centerLabel}
+      centerSub={centerSub}
       emptyLabel={labels.emptyLabel}
       ariaSummary={ariaSummary}
       formatAmount={(value) => formatAmount(value)}

@@ -9,14 +9,12 @@ import { buildSmartAlerts } from '../../domain/insights'
 import { computeGoal } from '../../domain/savings'
 import { computeTotals } from '../../domain/partition'
 import { findObjective } from '../../domain/objectives'
-import { pickText, quoteOfTheDay, tipOfTheDay } from '../../domain/tips'
 import type { TranslationKey } from '../../i18n/types'
 import { cn } from '../../lib/cn'
 import { AnimatedNumber } from '../../components/ui/AnimatedNumber'
 import { Button } from '../../components/ui/Button'
 import { Card, SectionHeader } from '../../components/ui/Card'
-import { Badge, EmptyState, ProgressBar } from '../../components/ui/Feedback'
-import { SparklesIcon, TrendingUpIcon } from '../../components/ui/Icon'
+import { EmptyState, ProgressBar } from '../../components/ui/Feedback'
 import { SmartAlerts } from '../../components/finance/SmartAlerts'
 
 function isFirstDay(completedAt: string | null, now: number): boolean {
@@ -45,22 +43,22 @@ interface StatCardProps {
 
 function StatCard({ label, value, format, hint, tone, spark }: StatCardProps) {
   return (
-    <Card className="p-4 sm:p-5">
+    <div className="min-w-0 py-4 sm:px-5 sm:py-5 sm:first:pl-0 sm:last:pr-0">
       <p className="text-sm text-muted">{label}</p>
-      <p className="mt-1.5">
+      <p className="mt-1">
         <AnimatedNumber
           value={value}
           format={format}
-          className={cn('figure text-2xl font-semibold tracking-tight', tone ?? 'text-text')}
+          className={cn('figure text-[28px] font-semibold leading-tight tracking-tight', tone ?? 'text-text')}
         />
       </p>
-      {hint ? <p className="mt-1 text-xs text-muted">{hint}</p> : null}
+      {hint ? <p className="mt-1.5 text-xs leading-relaxed text-muted">{hint}</p> : null}
       {spark && spark.length > 1 ? (
         <div className="mt-2 text-primary">
           <Sparkline values={spark} />
         </div>
       ) : null}
-    </Card>
+    </div>
   )
 }
 
@@ -75,8 +73,6 @@ export function DashboardPage() {
   const view = resolveBudget(state)
   const totals = computeTotals(view.categories, view.income)
   const alerts = buildSmartAlerts(state, view, { money: formatMoney, percent: formatPercent })
-  const tip = tipOfTheDay()
-  const quote = quoteOfTheDay()
 
   const slices: DoughnutSlice[] = view.categories
     .filter((category) => category.amount > 0)
@@ -102,34 +98,24 @@ export function DashboardPage() {
     : alerts
 
   return (
-    <div className="animate-fade-up space-y-4">
-      {/* Encabezado con degradado del acento activo */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary via-primary to-primary-strong p-6 text-on-primary shadow-lg shadow-primary/25 md:p-8">
-        <div
-          className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full opacity-20 blur-2xl"
-          style={{ background: 'radial-gradient(circle, #fff, transparent 70%)' }}
-        />
-        <div className="relative flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">
-              {t(greetingKey(state.settings.onboardingCompletedAt, now))}
-            </h1>
-            <p className="mt-1 text-sm text-on-primary/90">
-              {t(
-                isFirstDay(state.settings.onboardingCompletedAt, now)
-                  ? 'dashboard.subtitleFirst'
-                  : 'dashboard.subtitle',
-              )}
-            </p>
-            {view.isVariable && view.monthKey ? (
-              <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-on-primary/15 px-3 py-1 text-xs font-medium text-on-primary/90 backdrop-blur-sm">
-                <SparklesIcon className="h-3.5 w-3.5" />
-                {t('dashboard.monthBudget', { month: monthLabel(view.monthKey, locale) })}
-              </p>
-            ) : null}
-          </div>
-          <TrendingUpIcon className="hidden h-10 w-10 text-on-primary/70 md:block" />
-        </div>
+    <div className="animate-fade-up space-y-8 md:space-y-10">
+      {/* Encabezado editorial: saludo en texto, sin banner degradado. */}
+      <section className="pt-2">
+        <h1 className="text-3xl font-semibold tracking-tight text-text sm:text-4xl">
+          {t(greetingKey(state.settings.onboardingCompletedAt, now))}
+        </h1>
+        <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-muted">
+          {t(
+            isFirstDay(state.settings.onboardingCompletedAt, now)
+              ? 'dashboard.subtitleFirst'
+              : 'dashboard.subtitle',
+          )}
+        </p>
+        {view.isVariable && view.monthKey ? (
+          <p className="mt-3 text-sm text-muted">
+            {t('dashboard.monthBudget', { month: monthLabel(view.monthKey, locale) })}
+          </p>
+        ) : null}
       </section>
 
       {needsIncome ? (
@@ -155,7 +141,7 @@ export function DashboardPage() {
           </Button>
         </Card>
       ) : (
-        <section className="grid gap-4 sm:grid-cols-3">
+        <section className="grid divide-y divide-border border-y border-border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
           <StatCard
             label={t('dashboard.incomeTitle')}
             value={view.income}
@@ -186,11 +172,7 @@ export function DashboardPage() {
 
       {visibleAlerts.length > 0 ? (
         <section aria-labelledby="dashboard-alerts">
-          <h2
-            id="dashboard-alerts"
-            className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-muted"
-          >
-            <SparklesIcon className="h-3.5 w-3.5" />
+          <h2 id="dashboard-alerts" className="mb-3 text-sm font-medium text-text">
             {t('dashboard.alertsTitle')}
           </h2>
           <SmartAlerts alerts={visibleAlerts} onNavigate={navigate} />
@@ -297,28 +279,8 @@ export function DashboardPage() {
         </Card>
       </section>
 
-      <section className="grid gap-4 md:grid-cols-2">
-        <Card className="p-5">
-          <Badge tone="primary">{t('dashboard.tipTitle')}</Badge>
-          <p className="mt-3 text-sm leading-relaxed text-text">{pickText(tip.text, locale)}</p>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="mt-3 -ml-3.5"
-            onClick={() => navigate('tips')}
-          >
-            {t('dashboard.seeAllTips')}
-          </Button>
-        </Card>
-
-        <Card className="relative overflow-hidden p-5">
-          <Badge tone="warning">{t('dashboard.quoteTitle')}</Badge>
-          <p className="mt-3 text-sm italic leading-relaxed text-text">
-            “{pickText(quote.text, locale)}”
-          </p>
-          <p className="mt-2 text-sm font-semibold text-muted">— {quote.author}</p>
-        </Card>
-      </section>
+      {/* El consejo del día ya no ocupa un espacio fijo: vive en la tarjeta
+          flotante (dock → Consejos, o al abrir la app un día nuevo). */}
     </div>
   )
 }

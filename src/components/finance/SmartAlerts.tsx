@@ -2,7 +2,7 @@ import { useI18n } from '../../app/i18n'
 import { findMethod } from '../../domain/methods'
 import type { AlertScope, AlertTone, SmartAlert } from '../../domain/insights'
 import { cn } from '../../lib/cn'
-import { ArrowRightIcon, AlertTriangleIcon, InfoIcon, SparklesIcon } from '../ui/Icon'
+import { ArrowRightIcon, AlertTriangleIcon, InfoIcon } from '../ui/Icon'
 
 const TONE_CLASS: Record<AlertTone, string> = {
   danger: 'border-danger/35 bg-danger-soft/65 text-on-danger-soft',
@@ -65,10 +65,7 @@ export function SmartAlerts({
 
                 {methods.length > 0 ? (
                   <div className="mt-2.5 rounded-xl border border-current/15 bg-surface/55 p-2.5">
-                    <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] opacity-80">
-                      <SparklesIcon className="h-3.5 w-3.5" />
-                      {t('alerts.recommend')}
-                    </p>
+                    <p className="text-xs font-medium text-text">{t('alerts.recommend')}</p>
                     <ul className="mt-1.5 space-y-1.5">
                       {methods.map((method) => (
                         <li key={method.id}>

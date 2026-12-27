@@ -23,13 +23,10 @@ export function LanguageGate() {
     <div className="flex min-h-dvh items-center justify-center bg-bg px-4 py-10">
       <div className="w-full max-w-lg animate-fade-up">
         <div className="mb-8 text-center">
-          <BrandMark className="mx-auto h-16 w-16 drop-shadow-[0_10px_24px_rgba(15,122,85,0.28)]" />
-          <h1 className="mt-4 text-2xl font-semibold tracking-tight text-text">
-            <span className="text-gradient">Financ-ING</span>
-          </h1>
+          <BrandMark className="mx-auto h-16 w-16" />
+          <h1 className="mt-4 text-2xl font-semibold tracking-tight text-text">Financ-ING</h1>
           <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted">
-            Organiza tu ingreso, reparte tus gastos y avanza hacia tus metas. Un consejo nuevo
-            cada día, y todo guardado solo en este dispositivo.
+            Tu presupuesto y tus metas, guardados solo en este dispositivo.
           </p>
         </div>
 
@@ -49,7 +46,7 @@ export function LanguageGate() {
                 className={cn(
                   'flex w-full items-center gap-4 rounded-2xl border p-4 text-left transition-all',
                   isActive
-                    ? 'border-primary bg-primary-soft/60 ring-1 ring-primary'
+                    ? 'border-primary bg-primary-soft/60'
                     : 'border-border bg-surface hover:border-primary/40',
                 )}
               >

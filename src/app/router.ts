@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
  * Router mínimo por hash (#/ahorrar): sin dependencias y con soporte de
  * “atrás/adelante” del navegador, que es lo que un usuario espera.
  */
-export const ROUTES = ['home', 'savings', 'partition', 'tips', 'settings'] as const
+export const ROUTES = ['home', 'savings', 'partition', 'settings'] as const
 
 export type Route = (typeof ROUTES)[number]
 

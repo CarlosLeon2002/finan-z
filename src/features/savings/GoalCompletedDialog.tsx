@@ -97,7 +97,7 @@ export function GoalCompletedDialog({
             </span>
           </div>
 
-          <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-success">
+          <p className="mt-4 text-[11px] font-semibold text-success">
             {t('savings.completedBadge')}
           </p>
           <h2

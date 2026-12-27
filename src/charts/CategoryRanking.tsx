@@ -54,7 +54,7 @@ export function CategoryRanking({
         const values = chart.data.datasets[0]?.data ?? []
 
         ctx.save()
-        ctx.font = `600 11px 'Outfit', ${CHART_FONT}`
+        ctx.font = `600 12px 'Outfit', ${CHART_FONT}`
         ctx.textBaseline = 'middle'
 
         meta.data.forEach((element, index) => {
@@ -110,9 +110,9 @@ export function CategoryRanking({
             light: palette.isDark ? 0.24 : 0.18,
             dark: palette.isDark ? 0.26 : 0.18,
           }),
-        borderRadius: 9,
+        borderRadius: 12,
         borderSkipped: false,
-        barPercentage: 0.7,
+        barPercentage: 0.82,
         categoryPercentage: 0.88,
       },
     ],

@@ -7,16 +7,60 @@ import type { ChartPalette } from './chartTheme'
  * mantiene nítido en pantallas de alta densidad.
  *
  * El elemento vive en <body> con posición fija: nunca lo recorta una tarjeta
- * con overflow oculto y sigue al puntero al hacer scroll.
+ * con overflow oculto.
+ *
+ * Ojo (bug v1.3.1): al ser fijo, si la página hace scroll el tooltip se quedaba
+ * congelado en pantalla mientras la gráfica se movía debajo. Por eso hay un
+ * único juego de escuchas globales que lo esconde al hacer scroll, al tocar o
+ * hacer clic en cualquier parte, al cambiar de ruta/pestaña, al redimensionar
+ * o al perder el foco de la ventana. Chart.js lo vuelve a mostrar en el
+ * siguiente movimiento del puntero, así que no se pierde la lectura.
  */
 
 const HOSTS = new WeakMap<Chart, HTMLDivElement>()
+const ALIVE_HOSTS = new Set<HTMLDivElement>()
+let dismissersInstalled = false
+/**
+ * Tras esconderlo, Chart.js puede volver a llamarnos en el mismo gesto (al
+ * hacer scroll re-renderiza el tooltip). Con esta marca el handler externo
+ * no lo vuelve a mostrar hasta que el puntero se mueve de nuevo.
+ */
+let tooltipSuppressed = false
+
+function dismissAllTooltips() {
+  tooltipSuppressed = true
+  ALIVE_HOSTS.forEach((host) => host.classList.remove('is-visible'))
+}
+
+function ensureDismissers() {
+  if (dismissersInstalled || typeof document === 'undefined') return
+  dismissersInstalled = true
+  document.addEventListener('scroll', dismissAllTooltips, { capture: true, passive: true })
+  document.addEventListener('pointerdown', dismissAllTooltips, { capture: true, passive: true })
+  document.addEventListener(
+    'pointermove',
+    () => {
+      tooltipSuppressed = false
+    },
+    { capture: true, passive: true },
+  )
+  document.addEventListener('hashchange', dismissAllTooltips)
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') dismissAllTooltips()
+  })
+  window.addEventListener('resize', dismissAllTooltips, { passive: true })
+  window.addEventListener('blur', dismissAllTooltips)
+}
 
 /** Plugin global que limpia el tooltip cuando la gráfica se desmonta. */
 export const chartTooltipCleanup: Plugin = {
   id: 'chartTooltipCleanup',
   beforeDestroy(chart) {
-    HOSTS.get(chart)?.remove()
+    const host = HOSTS.get(chart)
+    if (host) {
+      host.remove()
+      ALIVE_HOSTS.delete(host)
+    }
     HOSTS.delete(chart)
   },
 }
@@ -43,6 +87,8 @@ function hostFor(chart: Chart): HTMLDivElement {
   host.setAttribute('aria-hidden', 'true')
   document.body.appendChild(host)
   HOSTS.set(chart, host)
+  ALIVE_HOSTS.add(host)
+  ensureDismissers()
   return host
 }
 
@@ -72,6 +118,11 @@ export function createExternalTooltip(
 ) {
   return ({ chart, tooltip }: { chart: Chart; tooltip: TooltipLike }) => {
     const host = hostFor(chart)
+
+    if (tooltipSuppressed) {
+      host.classList.remove('is-visible')
+      return
+    }
 
     if (tooltip.opacity === 0 || tooltip.body.length === 0) {
       host.classList.remove('is-visible')

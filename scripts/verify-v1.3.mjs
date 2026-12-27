@@ -47,6 +47,8 @@ const state = {
       chartStyle: 'donut',
       onboardingCompletedAt: now,
       budgetMode: 'variable',
+      dailyTipPopup: false,
+      showTipFab: true,
       activeMonth: '2026-12',
     },
     income: {
@@ -105,6 +107,18 @@ const rowCounts = () =>
     text: document.body.innerText,
   }))
 
+// v1.3.2: la barra de filtros de Presupuesto nace plegada.
+const openFilters = async () => {
+  await page.evaluate(() => {
+    const button = [...document.querySelectorAll('button')].find(
+      (item) =>
+        item.hasAttribute('aria-expanded') && /Filtros y orden/.test(item.textContent ?? ''),
+    )
+    if (button && button.getAttribute('aria-expanded') !== 'true') button.click()
+  })
+  await sleep(250)
+}
+
 try {
   await page.evaluateOnNewDocument((record) => {
     localStorage.setItem('finanzas-personales::state', JSON.stringify(record))
@@ -130,6 +144,58 @@ try {
   )
   log('gráfica: agrupa categorías pequeñas en “Otros”', /Otros · 3/.test(snapshot.text))
 
+  // v1.3.3: la gráfica protagonista va antes que el desglose; este se pliega.
+  const chartFirst = await page.evaluate(() => {
+    const canvas = document.querySelector('canvas')?.getBoundingClientRect()
+    const row = document.querySelector('[data-row]')?.getBoundingClientRect()
+    return Boolean(canvas && row && canvas.top < row.top)
+  })
+  log('presupuesto: la gráfica va primero (hero)', chartFirst)
+  await page.click('button[aria-expanded][aria-label="Gastos y categorías"]')
+  await sleep(250)
+  log(
+    'presupuesto: el desglose se pliega',
+    (await rowCounts()).categories === 0 && (await rowCounts()).savings === 0,
+  )
+  await page.click('button[aria-expanded][aria-label="Gastos y categorías"]')
+  await sleep(250)
+  log('presupuesto: el desglose se despliega', (await rowCounts()).categories === 10)
+
+  // v1.3.2: el tooltip de la gráfica no debe quedarse flotando al hacer scroll.
+  const chartRect = await page.evaluate(() => {
+    const rect = document.querySelector('canvas')?.getBoundingClientRect()
+    return rect ? { left: rect.left, top: rect.top, width: rect.width, height: rect.height } : null
+  })
+  let tooltipShown = false
+  if (chartRect) {
+    await sleep(1200) // sin esto, la sonda cae durante la animación de entrada
+    const cx = chartRect.left + chartRect.width / 2
+    const cy = chartRect.top + chartRect.height / 2
+    const base = Math.min(chartRect.width, chartRect.height)
+    for (const frac of [0.3, 0.38, 0.44, 0.24]) {
+      if (tooltipShown) break
+      const radius = base * frac
+      for (let angle = -Math.PI / 2; angle < Math.PI * 1.5 && !tooltipShown; angle += Math.PI / 16) {
+        await page.mouse.move(cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius, { steps: 2 })
+        await sleep(120)
+        tooltipShown = await page.evaluate(() =>
+          Boolean(document.querySelector('.chart-tooltip.is-visible')),
+        )
+      }
+    }
+  }
+  log('tooltip: aparece sobre una porción', tooltipShown)
+  await page.mouse.wheel(0, 600)
+  await page.evaluate(() => window.scrollTo({ top: 700, behavior: 'instant' }))
+  await sleep(600)
+  const tooltipAfterScroll = await page.evaluate(
+    () => Boolean(document.querySelector('.chart-tooltip.is-visible')),
+  )
+  log('tooltip: se esconde al hacer scroll', !tooltipAfterScroll)
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+  await sleep(250)
+
+  await openFilters()
   // Orden por monto: el mayor primero.
   await page.select('select[aria-label="Ordenar por"]', 'amount-desc')
   await sleep(200)
@@ -234,6 +300,29 @@ try {
   // Flujo completo: aportar en Ahorrar y verlo aparecer en el presupuesto.
   await page.goto(`${BASE}#/savings`, { waitUntil: 'networkidle0' })
   await sleep(350)
+
+  // v1.3.2: filtro compacto de Ahorrar con chips de una sola fila.
+  const clickChip = async (label) =>
+    page.evaluate((text) => {
+      const button = [...document.querySelectorAll('button')].find(
+        (item) => (item.textContent ?? '').trim() === text,
+      )
+      button?.click()
+      return Boolean(button)
+    }, label)
+  await clickChip('Completadas')
+  await sleep(250)
+  log(
+    'ahorros filtro: chip Completadas sin resultados',
+    await page.evaluate(() => /Ninguna meta coincide/.test(document.body.innerText)),
+  )
+  await clickChip('Todas')
+  await sleep(250)
+  log(
+    'ahorros filtro: chip Todas restaura la meta',
+    await page.evaluate(() => /Viaje a la playa/.test(document.body.innerText)),
+  )
+
   const openedDetail = await page.evaluate(() => {
     const button = [...document.querySelectorAll('button')].find((item) =>
       /Ver detalle|View details/i.test(item.textContent ?? ''),
@@ -275,6 +364,64 @@ try {
       syncedContribution?.last === 50,
     `filas=${snapshot.savings}, aportes=${syncedContribution?.count}, último=${syncedContribution?.last}`,
   )
+
+  // v1.3.2: consejo flotante automático un día nuevo + interruptor en Ajustes.
+  await page.evaluate(() => {
+    const raw = JSON.parse(localStorage.getItem('finanzas-personales::state'))
+    raw.data.settings.dailyTipPopup = true
+    localStorage.setItem('finanzas-personales::state', JSON.stringify(raw))
+    localStorage.setItem('financ-ing:daily-tip-day', '2000-01-01')
+  })
+  const tipPage = await browser.newPage()
+  await tipPage.goto(`${BASE}#/home`, { waitUntil: 'networkidle0' })
+  await sleep(500)
+  log(
+    'consejo flotante: aparece solo en un día nuevo',
+    await tipPage.evaluate(
+      () =>
+        Boolean(document.querySelector('[role="dialog"]')) &&
+        /Consejo del día/.test(document.body.innerText),
+    ),
+  )
+  await tipPage.keyboard.press('Escape')
+  await sleep(300)
+  await tipPage.click('button[aria-label="Consejo del día"]')
+  await sleep(400)
+  log(
+    'FAB: tocar el botón flotante abre el consejo',
+    await tipPage.evaluate(() => Boolean(document.querySelector('[role="dialog"]'))),
+  )
+
+  await tipPage.goto(`${BASE}#/settings`, { waitUntil: 'networkidle0' })
+  await tipPage.keyboard.press('Escape')
+  await sleep(300)
+  await tipPage.click('button[role="switch"][aria-label="Consejo del día al abrir"]')
+  await sleep(300)
+  const popupDisabled = await tipPage.evaluate(() => {
+    const raw = JSON.parse(localStorage.getItem('finanzas-personales::state'))
+    return raw.data.settings.dailyTipPopup === false
+  })
+  log('ajustes: el interruptor apaga el consejo automático', popupDisabled)
+
+  await tipPage.click('button[role="switch"][aria-label="Botón flotante del consejo"]')
+  await sleep(300)
+  const fabHidden = await tipPage.evaluate(() => {
+    const raw = JSON.parse(localStorage.getItem('finanzas-personales::state'))
+    return (
+      raw.data.settings.showTipFab === false &&
+      !document.querySelector('button[aria-label="Consejo del día"]')
+    )
+  })
+  log('ajustes: el interruptor oculta el FAB', fabHidden)
+  await tipPage.click('button[role="switch"][aria-label="Botón flotante del consejo"]')
+  await sleep(300)
+  log(
+    'ajustes: el interruptor vuelve a mostrar el FAB',
+    await tipPage.evaluate(() =>
+      Boolean(document.querySelector('button[aria-label="Consejo del día"]')),
+    ),
+  )
+  await tipPage.close()
 
   await page.setViewport({ width: 390, height: 844 })
   await sleep(350)

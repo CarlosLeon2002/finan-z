@@ -25,6 +25,19 @@ const clickButton = (page, pattern) =>
     return true
   }, pattern.source)
 
+// v1.3.4: ingreso/fechas viven plegados al final de Presupuesto.
+const openIncomeConfig = async (page) => {
+  await page.evaluate(() => {
+    const button = [...document.querySelectorAll('button')].find(
+      (item) =>
+        item.hasAttribute('aria-expanded') &&
+        /Ingreso y fechas|Income and pay dates/.test(item.textContent ?? ''),
+    )
+    if (button && button.getAttribute('aria-expanded') !== 'true') button.click()
+  })
+  await sleep(300)
+}
+
 const waitForDownload = async (previous) => {
   for (let attempt = 0; attempt < 60; attempt += 1) {
     const files = fs
@@ -90,8 +103,20 @@ try {
   })
   log('onboarding: finalización persistida', onboardingDone)
 
+  // v1.3.2: al entrar por primera vez un día nuevo, el consejo aparece solo
+  // en tarjeta flotante; se cierra con Escape para seguir con las rutas.
+  await sleep(400)
+  const tipAutoShown = await page.evaluate(
+    () =>
+      Boolean(document.querySelector('[role="dialog"]')) &&
+      /Consejo del día|Tip of the day/i.test(document.body.innerText),
+  )
+  log('consejo flotante: aparece solo el primer día', tipAutoShown)
+  await page.keyboard.press('Escape')
+  await sleep(300)
+
   // 2. Recorrer las 5 rutas por hash.
-  const routes = ['home', 'partition', 'savings', 'tips', 'settings']
+  const routes = ['home', 'partition', 'savings', 'settings']
   for (const route of routes) {
     await page.goto(`${BASE}#/${route}`, { waitUntil: 'networkidle0' })
     await sleep(250)
@@ -99,10 +124,15 @@ try {
     log(`ruta #/${route}`, text.trim().length > 20, `${text.trim().split('\n').length} líneas`)
   }
 
-  // 3. Copy compacto del consejo diario.
-  await page.goto(`${BASE}#/tips`, { waitUntil: 'networkidle0' })
+  // 3. Copy compacto del consejo diario: ya no hay pantalla propia (v1.3.4),
+  // se abre con el FAB de la esquina.
+  await page.goto(`${BASE}#/home`, { waitUntil: 'networkidle0' })
   await sleep(300)
-  const tipsText = await page.evaluate(() => document.body.innerText)
+  await page.click('button[aria-label="Consejo del día"]')
+  await sleep(400)
+  const tipsText = await page.evaluate(
+    () => document.querySelector('[role="dialog"]')?.textContent ?? '',
+  )
   log('tips: título simple', /Consejo del día|Tip of the day/i.test(tipsText))
   log(
     'tips: sin copy redundante',
@@ -111,9 +141,12 @@ try {
     ),
   )
   log('tips: solo cuenta atrás', /\d+\s?h\s?\d+\s?min/.test(tipsText))
+  await page.keyboard.press('Escape')
+  await sleep(300)
 
   // 4. Ingreso fijo y persistencia.
   await page.goto(`${BASE}#/partition`, { waitUntil: 'networkidle0' })
+  await openIncomeConfig(page)
   await page.waitForSelector('#net-amount', { timeout: 5000 })
   await page.click('#net-amount', { clickCount: 3 })
   await page.type('#net-amount', '15000')

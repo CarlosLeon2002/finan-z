@@ -83,15 +83,17 @@ export function StackedBudgetBar({
         // Redondeo solo en los capuchones exterior izquierdo y derecho.
         borderRadius:
           order.length === 1
-            ? 11
+            ? 16
             : index === 0
-              ? { topLeft: 11, bottomLeft: 11 }
+              ? { topLeft: 16, bottomLeft: 16 }
               : index === lastIndex
-                ? { topRight: 11, bottomRight: 11 }
+                ? { topRight: 16, bottomRight: 16 }
                 : 0,
         borderSkipped: false,
+        borderWidth: 2,
+        borderColor: palette.surface,
         stack: 'budget',
-        maxBarThickness: 58,
+        maxBarThickness: 72,
       })),
     }
   }, [segments, available, availableLabel, selectedId, palette])

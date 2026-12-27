@@ -46,14 +46,14 @@ export function ChartLegend({
               onClick={() => onSelect?.(item.id)}
               aria-pressed={selectedId === item.id}
               className={cn(
-                'flex w-full items-center gap-2 rounded-lg px-2 py-1 text-left text-xs transition',
+                'flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition',
                 selectedId === item.id
-                  ? 'bg-surface shadow-sm ring-1 ring-primary/30'
+                  ? 'bg-surface shadow-sm ring-1 ring-primary/50'
                   : 'hover:bg-surface',
               )}
             >
               <span
-                className="h-2.5 w-2.5 shrink-0 rounded-full"
+                className="h-3 w-1.5 shrink-0 rounded-full"
                 style={{ backgroundColor: item.color }}
               />
               <span className="min-w-0 flex-1 truncate text-text">{item.label}</span>

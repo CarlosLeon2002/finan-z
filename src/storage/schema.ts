@@ -312,6 +312,8 @@ function parseSettings(value: unknown): Settings | null {
     return null
   }
   if (!oneOf(value.budgetMode, BUDGET_MODES)) return null
+  if (value.dailyTipPopup !== undefined && typeof value.dailyTipPopup !== 'boolean') return null
+  if (value.showTipFab !== undefined && typeof value.showTipFab !== 'boolean') return null
   if (value.activeMonth !== null && !isMonthKey(value.activeMonth)) return null
 
   return {
@@ -322,6 +324,9 @@ function parseSettings(value: unknown): Settings | null {
     chartStyle: value.chartStyle,
     onboardingCompletedAt: value.onboardingCompletedAt,
     budgetMode: value.budgetMode,
+    // Copias anteriores a v1.3.2 no traen el ajuste: se muestra (es el defecto).
+    dailyTipPopup: value.dailyTipPopup !== false,
+    showTipFab: value.showTipFab !== false,
     activeMonth: value.activeMonth,
   }
 }
@@ -395,6 +400,8 @@ export function normalizeStoredState(value: unknown): AppState | null {
         ? (rawSettings.onboardingCompletedAt as string | null)
         : '1970-01-01T00:00:00.000Z',
       budgetMode: budgetModeOk ? rawSettings.budgetMode : 'fixed',
+      dailyTipPopup: rawSettings.dailyTipPopup !== false,
+      showTipFab: rawSettings.showTipFab !== false,
       activeMonth: isMonthKey(rawSettings.activeMonth) ? rawSettings.activeMonth : null,
     },
     income: value.income,

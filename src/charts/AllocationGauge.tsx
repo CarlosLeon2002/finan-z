@@ -11,6 +11,8 @@ interface AllocationGaugeProps {
   income: number
   centerValue: string
   centerLabel: string
+  /** Resumen secundario bajo el sello central (p. ej. lo disponible). */
+  centerSub?: string
   emptyLabel: string
   ariaSummary: string
   className?: string
@@ -26,6 +28,7 @@ export function AllocationGauge({
   income,
   centerValue,
   centerLabel,
+  centerSub,
   emptyLabel,
   ariaSummary,
   className,
@@ -63,7 +66,7 @@ export function AllocationGauge({
               })
             : palette.track,
         borderWidth: 0,
-        borderRadius: 14,
+        borderRadius: 16,
         spacing: 2,
       },
     ],
@@ -72,7 +75,7 @@ export function AllocationGauge({
   const options: ChartOptions<'doughnut'> = {
     responsive: true,
     maintainAspectRatio: false,
-    cutout: '78%',
+    cutout: '70%',
     circumference: 280,
     rotation: 220,
     layout: { padding: 10 },
@@ -89,26 +92,22 @@ export function AllocationGauge({
       aria-label={ariaSummary}
       className={cn('relative mx-auto h-full min-h-48 w-full', className)}
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(circle at 50% 62%, color-mix(in oklab, var(--color-primary) 14%, transparent), transparent 60%)',
-        }}
-      />
       <Doughnut data={data} options={options} />
       <div className="pointer-events-none absolute inset-0 grid place-items-center pb-4">
-        <div className="max-w-[58%] text-center">
+        <div className="max-w-[62%] text-center">
           <p
             key={centerValue}
-            className="figure animate-pop text-[26px] font-semibold leading-none tracking-tight text-primary-strong sm:text-3xl"
+            className="figure animate-pop text-3xl font-semibold leading-none tracking-tight text-primary-strong sm:text-4xl"
           >
             {centerValue}
           </p>
-          <p className="mt-1.5 text-[11px] font-medium uppercase tracking-[0.08em] text-muted">
-            {centerLabel}
-          </p>
+          <p className="mt-2 text-sm text-muted">{centerLabel}</p>
+          {centerSub ? (
+            <>
+              <span aria-hidden="true" className="mx-auto mt-2.5 block h-px w-10 bg-border" />
+              <p className="mt-2 text-xs text-muted">{centerSub}</p>
+            </>
+          ) : null}
         </div>
       </div>
     </div>

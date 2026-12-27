@@ -123,7 +123,7 @@ for (const width of WIDTHS) {
   const page = await openPage()
   await page.setViewport({ width, height: 800 })
 
-  for (const route of ['#/home', '#/partition', '#/savings', '#/tips', '#/settings']) {
+  for (const route of ['#/home', '#/partition', '#/savings', '#/settings']) {
     await page.goto(`${BASE}${route}`, { waitUntil: 'networkidle0' })
     await sleep(400)
     await auditPage(page, width, route)

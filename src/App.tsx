@@ -11,7 +11,6 @@ import { OnboardingFlow } from './features/onboarding/OnboardingFlow'
 import { PartitionPage } from './features/partition/PartitionPage'
 import { SavingsPage } from './features/savings/SavingsPage'
 import { SettingsPage } from './features/settings/SettingsPage'
-import { TipsPage } from './features/tips/TipsPage'
 
 function RoutedContent() {
   const { route } = useRoute()
@@ -26,8 +25,6 @@ function RoutedContent() {
       return <SavingsPage />
     case 'partition':
       return <PartitionPage />
-    case 'tips':
-      return <TipsPage />
     case 'settings':
       return <SettingsPage />
     default:

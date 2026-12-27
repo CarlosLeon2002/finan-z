@@ -59,9 +59,8 @@ interface VisualProps {
 function WelcomeVisual({ t, money }: VisualProps) {
   return (
     <div className="relative mx-auto w-full max-w-sm">
-      <div className="absolute -inset-4 rounded-[2rem] bg-primary/10 blur-2xl" />
-      <div className="relative rounded-[1.75rem] border border-border bg-surface p-4 shadow-xl shadow-primary/10">
-        <div className="rounded-2xl bg-gradient-to-br from-primary to-primary-strong p-4 text-on-primary">
+      <div className="relative rounded-3xl border border-border bg-surface p-4">
+        <div className="rounded-2xl bg-primary p-4 text-on-primary">
           <p className="text-xs font-medium text-on-primary/90">{t('onboarding.mockAvailable')}</p>
           <p className="figure mt-1 text-3xl font-semibold tracking-tight">{money(1240)}</p>
           <div className="mt-3 flex gap-1.5">
@@ -76,25 +75,22 @@ function WelcomeVisual({ t, money }: VisualProps) {
             {
               label: 'onboarding.mockHome',
               amount: 620,
-              tone: 'from-emerald-400/30 to-emerald-500/10',
+              tone: 'bg-primary-soft',
             },
             {
               label: 'onboarding.mockFood',
               amount: 310,
-              tone: 'from-emerald-400/30 to-emerald-500/10',
+              tone: 'bg-primary-soft',
             },
             {
               label: 'onboarding.mockGoals',
               amount: 310,
-              tone: 'from-amber-400/30 to-amber-500/10',
+              tone: 'bg-warning-soft',
             },
           ].map((row) => (
             <div
               key={row.label}
-              className={cn(
-                'rounded-xl border border-border bg-gradient-to-br p-2.5',
-                row.tone,
-              )}
+              className={cn('rounded-xl border border-border p-2.5', row.tone)}
             >
               <p className="text-[10px] text-muted">
                 {t(row.label as TranslationKey)}
@@ -113,10 +109,9 @@ function WelcomeVisual({ t, money }: VisualProps) {
 function SplitVisual({ t }: VisualProps) {
   return (
     <div className="relative mx-auto w-full max-w-sm">
-      <div className="absolute -inset-4 rounded-[2rem] bg-warning/10 blur-2xl" />
-      <div className="relative rounded-[1.75rem] border border-border bg-surface p-5 shadow-xl shadow-warning/10">
+      <div className="relative rounded-3xl border border-border bg-surface p-5">
         <div className="flex items-center justify-between">
-          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">
+          <p className="text-xs font-semibold text-muted">
             {t('onboarding.mockSplit')}
           </p>
           <span className="rounded-full bg-warning-soft px-2.5 py-1 text-[10px] font-semibold text-on-warning-soft">
@@ -168,8 +163,7 @@ function SplitVisual({ t }: VisualProps) {
 function GoalVisual({ t, money }: VisualProps) {
   return (
     <div className="relative mx-auto w-full max-w-sm">
-      <div className="absolute -inset-4 rounded-[2rem] bg-success/10 blur-2xl" />
-      <div className="relative rounded-[1.75rem] border border-border bg-surface p-5 shadow-xl shadow-success/10">
+      <div className="relative rounded-3xl border border-border bg-surface p-5">
         <div className="flex items-center justify-between">
           <span className="flex items-center gap-2 text-xs font-semibold text-text">
             <TargetIcon className="h-4 w-4 text-success" />
@@ -217,8 +211,7 @@ function GoalVisual({ t, money }: VisualProps) {
 function TipVisual({ t }: VisualProps) {
   return (
     <div className="relative mx-auto w-full max-w-sm">
-      <div className="absolute -inset-4 rounded-[2rem] bg-primary/10 blur-2xl" />
-      <div className="relative overflow-hidden rounded-[1.75rem] border border-border bg-surface p-5 shadow-xl shadow-primary/10">
+      <div className="relative overflow-hidden rounded-3xl border border-border bg-surface p-5">
         <span className="pointer-events-none absolute -right-6 -top-8 select-none font-heading text-[7rem] leading-none text-primary/10">
           “
         </span>
@@ -241,8 +234,7 @@ function TipVisual({ t }: VisualProps) {
 function StorageVisual({ t }: VisualProps) {
   return (
     <div className="relative mx-auto w-full max-w-sm">
-      <div className="absolute -inset-4 rounded-[2rem] bg-warning/10 blur-2xl" />
-      <div className="relative rounded-[1.75rem] border border-border bg-surface p-5 shadow-xl shadow-warning/10">
+      <div className="relative rounded-3xl border border-border bg-surface p-5">
         <div className="flex items-center gap-3">
           <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-primary-soft text-primary-strong">
             <ShieldIcon className="h-6 w-6" />
@@ -321,7 +313,7 @@ export function OnboardingFlow() {
           className="grid animate-fade-up items-center gap-7 md:grid-cols-[1.05fr_0.95fr] md:gap-10"
         >
           <div className="order-1">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary-strong">
+            <p className="text-xs font-semibold text-primary-strong">
               {t('onboarding.eyebrow')}
             </p>
             <h1

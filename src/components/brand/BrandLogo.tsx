@@ -7,8 +7,9 @@ interface BrandMarkProps {
 }
 
 /**
- * Marca de Financ-ING. Usa el mismo icono rasterizado que la PWA y el favicon
- * para que la cabecera, la instalación y la pestaña del navegador coincidan.
+ * Marca de Financ-ING. El PNG es un cuadrado a sangre completa (sin esquinas
+ * horneadas): el radio del 22 % de aquí es el único recorte visible, el mismo
+ * que lleva el favicon, para que cabecera, pestaña e instalación coincidan.
  */
 export function BrandMark({ className, label }: BrandMarkProps) {
   return (

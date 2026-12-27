@@ -51,6 +51,8 @@ export function createDefaultState(): AppState {
       chartStyle: 'donut',
       onboardingCompletedAt: null,
       budgetMode: 'fixed',
+      dailyTipPopup: true,
+      showTipFab: true,
       activeMonth: null,
     },
     income: createDefaultIncome(),

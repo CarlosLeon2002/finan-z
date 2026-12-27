@@ -76,7 +76,7 @@ const WIDTHS = [
   { w: 360, h: 760, tag: '360' },
 ]
 
-const ROUTES = ['home', 'partition', 'savings', 'tips', 'settings']
+const ROUTES = ['home', 'partition', 'savings', 'settings']
 
 for (const { w, h, tag } of WIDTHS) {
   console.log(`\n=== ${w}px ===`)

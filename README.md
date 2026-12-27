@@ -32,6 +32,29 @@ dispositivo y la app funciona sin conexión.
   copias `.txt` que se comprueban antes de restaurar, repetición de la
   introducción, reinicio de datos e instalación como app (PWA).
 
+## Novedades de la versión 1.3.3.1
+
+- **Remaster visual**: Ahorrar y Presupuesto como una libreta abierta
+  —secciones con aire y filetes en vez de tarjetas uniformes—, con la meta
+  más próxima destacada y los gastos como lista corrida.
+- **Una sola puerta para el consejo**: el botón flotante de la esquina (o el
+  aviso automático al abrir un día nuevo) abre la única tarjeta del consejo
+  del día. En Ajustes se apagan por separado el aviso automático y el botón.
+- **Presupuesto corto y en orden**: barra de mes única, gráfica protagonista
+  a todo ancho —sin repetir ingreso/asignado/disponible ni el aviso de
+  exceso—, gastos en filas compactas de una línea y todo lo demás (modo,
+  ingreso del mes, fechas de cobro) plegado al final. El desglose también se
+  puede plegar.
+- **Filtros compactos**: chips de una fila en Ahorrar y barra plegable con
+  contador de activos en Presupuesto.
+- **Gráficas con más peso**: anillo y medidor más llenos, cifra central mayor
+  con el disponible debajo, barra apilada más alta, ranking con barras
+  completas y leyendas con marcas verticales. El tooltip ya no se queda
+  flotando al hacer scroll o tocar fuera.
+- **Logo sin costuras y textos naturales**: iconos PWA y favicon desde un
+  solo recorte continuo, con un único radio en cada superficie; mensajes más
+  cortos en español e inglés.
+
 ## Novedades de la versión 1.3.0
 
 - **Nueva identidad Financ-ING**: nombre, logo, favicon, manifest PWA y textos
