@@ -162,6 +162,19 @@ try {
   await sleep(250)
   log('presupuesto: el desglose se despliega', (await rowCounts()).categories === 10)
 
+  // v1.3.3.4: la fila bloqueada de ahorros es un botón que lleva a Ahorrar.
+  await page.click('[data-row="savings"]')
+  await sleep(450)
+  log(
+    'ahorros vinculado: tocar la fila lleva a Ahorrar',
+    await page.evaluate(
+      () => !document.querySelector('[data-row="savings"]') && /Ahorrar|Save/.test(document.body.innerText),
+    ),
+  )
+  await page.goto(`${BASE}#/partition`, { waitUntil: 'networkidle0' })
+  await page.waitForSelector('[data-row="category"]', { timeout: 5000 })
+  await sleep(300)
+
   // v1.3.2: el tooltip de la gráfica no debe quedarse flotando al hacer scroll.
   const chartRect = await page.evaluate(() => {
     const rect = document.querySelector('canvas')?.getBoundingClientRect()

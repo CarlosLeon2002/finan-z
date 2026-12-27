@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useI18n } from '../../app/i18n'
+import { useRoute } from '../../app/router'
 import { useAppState } from '../../app/state'
 import { IncomeChart, type DoughnutSlice } from '../../charts/IncomeChart'
 import {
@@ -39,6 +40,7 @@ import {
   LockIcon,
   PencilIcon,
   PlusIcon,
+  SlidersIcon,
   TrashIcon,
   WalletIcon,
 } from '../../components/ui/Icon'
@@ -69,36 +71,23 @@ function CategoryRow({
   return (
     <li data-row="category" data-category-id={category.id} className="py-3.5">
       <div className="flex items-center gap-3">
-        <button
-          type="button"
-          onClick={onTogglePaid}
-          aria-pressed={category.paid}
-          aria-label={category.paid ? t('partition.markPending') : t('partition.markPaid')}
-          title={category.paid ? t('partition.markPending') : t('partition.markPaid')}
-          className={cn(
-            'grid h-6 w-6 shrink-0 place-items-center rounded-full border transition',
-            category.paid
-              ? 'border-success bg-success text-white'
-              : 'border-border bg-surface text-transparent hover:border-primary hover:text-primary/40',
-          )}
-        >
-          <CheckIcon className="h-3.5 w-3.5" strokeWidth={2.8} />
-        </button>
-
         <span aria-hidden="true" className="w-7 shrink-0 text-center text-xl leading-none">
           {category.emoji}
         </span>
 
         <div className="min-w-0 flex-1">
-          <p
+          <button
+            type="button"
+            onClick={onEdit}
+            aria-label={`${t('partition.editCategory')} · ${label}`}
             className={cn(
-              'truncate text-[15px] font-medium text-text',
+              'block max-w-full truncate text-left text-[15px] font-medium text-text underline-offset-4 hover:underline',
               category.paid && 'text-muted line-through decoration-success/70',
             )}
           >
             {label}
-          </p>
-          <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-muted">
+          </button>
+          <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted">
             <span className="inline-flex shrink-0 items-center gap-1">
               <CalendarIcon className="h-3 w-3" />
               {formatDate(category.date)}
@@ -106,9 +95,26 @@ function CategoryRow({
             <span aria-hidden="true">·</span>
             <span className="shrink-0">{formatPercent(share)}</span>
             <span aria-hidden="true">·</span>
-            <span className={cn('shrink-0 font-medium', category.paid ? 'text-on-success-soft' : 'text-on-warning-soft')}>
+            <button
+              type="button"
+              onClick={onTogglePaid}
+              aria-pressed={category.paid}
+              aria-label={category.paid ? t('partition.markPending') : t('partition.markPaid')}
+              title={category.paid ? t('partition.markPending') : t('partition.markPaid')}
+              className={cn(
+                'inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold transition active:scale-95',
+                category.paid
+                  ? 'bg-success text-on-success hover:brightness-95'
+                  : 'bg-warning-soft text-on-warning-soft hover:brightness-95',
+              )}
+            >
+              {category.paid ? (
+                <CheckIcon className="h-3 w-3" strokeWidth={3} />
+              ) : (
+                <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full border border-current" />
+              )}
               {category.paid ? t('partition.paid') : t('partition.pending')}
-            </span>
+            </button>
           </p>
         </div>
 
@@ -116,6 +122,7 @@ function CategoryRow({
           <AffixedInput
             inputMode="decimal"
             prefix={currencySymbol}
+            suffix={<PencilIcon className="h-3.5 w-3.5" />}
             value={amount.value}
             onChange={amount.onChange}
             placeholder="0"
@@ -123,14 +130,7 @@ function CategoryRow({
             className="h-10"
           />
         </div>
-        <button
-          type="button"
-          onClick={onEdit}
-          aria-label={t('partition.editCategory')}
-          className="shrink-0 rounded-lg p-2 text-muted transition hover:bg-surface-2 hover:text-text"
-        >
-          <PencilIcon className="h-4.5 w-4.5" />
-        </button>
+        <ChevronRightIcon aria-hidden="true" className="h-4 w-4 shrink-0 text-muted/60" />
       </div>
     </li>
   )
@@ -138,10 +138,11 @@ function CategoryRow({
 
 interface LinkedSavingsRowProps {
   entry: LinkedSavingsEntry
+  onOpen: () => void
 }
 
-/** Aporte de ahorro mostrado como movimiento bloqueado (se edita en Ahorrar). */
-function LinkedSavingsRow({ entry }: LinkedSavingsRowProps) {
+/** Aporte de ahorro bloqueado: no se edita aquí; tocarlo lleva a Ahorrar. */
+function LinkedSavingsRow({ entry, onOpen }: LinkedSavingsRowProps) {
   const { t, formatDate, formatMoney } = useI18n()
 
   return (
@@ -150,28 +151,36 @@ function LinkedSavingsRow({ entry }: LinkedSavingsRowProps) {
       data-goal-id={entry.goalId}
       className="border-l-2 border-dashed border-primary/40 py-4 pl-4"
     >
-      <div className="flex items-center gap-3">
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-label={`${entry.label} · ${t('partition.linkedBadge')}`}
+        className="flex w-full items-center gap-3 rounded-r-xl py-1 pr-2 text-left transition hover:bg-primary-soft/40"
+      >
         <span className="grid h-6 w-6 shrink-0 place-items-center text-primary-strong">
           <LockIcon className="h-4 w-4" />
         </span>
         <span aria-hidden="true" className="w-7 shrink-0 text-center text-xl leading-none">
           {entry.emoji}
         </span>
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-[15px] font-medium text-text">{entry.label}</p>
-          <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted">
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[15px] font-medium text-text">{entry.label}</span>
+          <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted">
             <span>{formatDate(entry.date)}</span>
             <span aria-hidden="true">·</span>
             <span>{t('partition.lockedEntry')}</span>
-          </p>
-        </div>
-        <div className="shrink-0 text-right">
+            <span aria-hidden="true">·</span>
+            <span className="font-medium text-primary-strong">{t('nav.savings')}</span>
+          </span>
+        </span>
+        <span className="shrink-0 text-right">
           <Badge tone="success">{t('partition.linkedBadge')}</Badge>
-          <p className="figure mt-1.5 text-sm font-semibold text-text">
+          <span className="figure mt-1.5 block text-sm font-semibold text-text">
             {formatMoney(entry.amount)}
-          </p>
-        </div>
-      </div>
+          </span>
+        </span>
+        <ChevronRightIcon aria-hidden="true" className="h-4 w-4 shrink-0 text-muted/60" />
+      </button>
     </li>
   )
 }
@@ -238,6 +247,7 @@ export function PartitionPage() {
     removeBudgetCategory,
   } = useAppState()
   const { t, locale, formatMoney, formatPercent, currencySymbol, formatDate } = useI18n()
+  const { navigate } = useRoute()
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
@@ -417,7 +427,7 @@ export function PartitionPage() {
               size="sm"
               aria-label={t('partition.prevMonth')}
               onClick={() => setActiveMonth(shiftMonth(view.monthKey ?? currentMonthKey(), -1))}
-              className="px-2.5"
+              className="h-9 w-9 rounded-full border border-border bg-surface p-0 hover:border-primary/50"
             >
               <ChevronLeftIcon className="h-4.5 w-4.5" />
             </Button>
@@ -433,7 +443,7 @@ export function PartitionPage() {
               size="sm"
               aria-label={t('partition.nextMonth')}
               onClick={() => setActiveMonth(shiftMonth(view.monthKey ?? currentMonthKey(), 1))}
-              className="px-2.5"
+              className="h-9 w-9 rounded-full border border-border bg-surface p-0 hover:border-primary/50"
             >
               <ChevronRightIcon className="h-4.5 w-4.5" />
             </Button>
@@ -460,16 +470,8 @@ export function PartitionPage() {
           <div className="mb-5 flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
             <div className="min-w-0 flex-1 basis-48">
               <h3 className="text-lg font-semibold text-text">{t('partition.chartTitle')}</h3>
+              <p className="mt-1 text-xs text-muted">{t('partition.chartHint')}</p>
             </div>
-            <Button
-              size="sm"
-              variant="secondary"
-              icon={<PlusIcon className="h-4 w-4" />}
-              onClick={openCreate}
-              disabled={needsMonth}
-            >
-              {t('partition.addCategory')}
-            </Button>
           </div>
 
           <div className="h-80 sm:h-96 lg:h-[26rem]">
@@ -511,10 +513,11 @@ export function PartitionPage() {
                 aria-expanded={categoriesOpen}
                 aria-label={t('partition.categories')}
                 onClick={() => setCategoriesOpen((value) => !value)}
-                className="rounded-lg p-2 text-muted transition hover:bg-surface-2 hover:text-text"
+                className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium text-muted transition hover:bg-surface-2 hover:text-text"
               >
+                {categoriesOpen ? t('partition.hideCategories') : t('partition.showCategories')}
                 <ChevronDownIcon
-                  className={cn('h-4.5 w-4.5 transition-transform', !categoriesOpen && '-rotate-90')}
+                  className={cn('h-3.5 w-3.5 transition-transform', !categoriesOpen && '-rotate-90')}
                 />
               </button>
               {view.categories.length > 0 ? (
@@ -547,6 +550,7 @@ export function PartitionPage() {
                 onClick={() => setFiltersOpen((value) => !value)}
                 className="flex items-center gap-1.5 text-sm font-medium text-text"
               >
+                <SlidersIcon className="h-4 w-4 text-muted" />
                 {t('partition.filtersTitle')}
                 {activeFilterCount > 0 ? <Badge tone="primary">{activeFilterCount}</Badge> : null}
                 <ChevronDownIcon
@@ -652,7 +656,11 @@ export function PartitionPage() {
                   onTogglePaid={() => togglePaid(row.category)}
                 />
               ) : (
-                <LinkedSavingsRow key={row.id} entry={row.entry} />
+                <LinkedSavingsRow
+                  key={row.id}
+                  entry={row.entry}
+                  onOpen={() => navigate('savings')}
+                />
               ),
             )}
           </ul>
@@ -681,10 +689,24 @@ export function PartitionPage() {
           onClick={() => setConfigOpen((value) => !value)}
           className="flex w-full items-center justify-between gap-3 text-left"
         >
-          <span className="text-base font-semibold text-text">{t('partition.incomeAndDates')}</span>
-          <ChevronDownIcon
-            className={cn('h-5 w-5 shrink-0 text-muted transition-transform', configOpen && 'rotate-180')}
-          />
+          <span>
+            <span className="block text-base font-semibold text-text">
+              {t('partition.incomeAndDates')}
+            </span>
+            <span className="mt-0.5 block text-xs text-muted">
+              {state.settings.budgetMode === 'variable'
+                ? t('partition.modeVariable')
+                : t('partition.modeFixed')}
+            </span>
+          </span>
+          <span className="flex shrink-0 items-center gap-2">
+            <span className="rounded-md border border-border bg-surface px-2.5 py-1 text-xs font-medium text-primary-strong">
+              {t('common.edit')}
+            </span>
+            <ChevronDownIcon
+              className={cn('h-5 w-5 text-muted transition-transform', configOpen && 'rotate-180')}
+            />
+          </span>
         </button>
         {configOpen ? (
           <div className="mt-6 space-y-6">

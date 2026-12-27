@@ -32,6 +32,19 @@ dispositivo y la app funciona sin conexión.
   copias `.txt` que se comprueban antes de restaurar, repetición de la
   introducción, reinicio de datos e instalación como app (PWA).
 
+## Novedades de la versión 1.3.3.4
+
+- **Presupuesto intuitivo**: cada gasto se marca pagado/pendiente con un
+  botón píldora con texto (ya no un círculo ambiguo); el nombre del gasto
+  abre su edición; el monto muestra el lápiz de «editable»; los botones del
+  mes son círculos con borde evidentes.
+- **Menos botones repetidos**: un solo «Agregar categoría» (junto a la
+  lista), pista de interacción bajo el título de la gráfica, filtros con
+  icono, y el plegado de gastos con texto («Ocultar/Mostrar gastos»).
+- **Ahorros vinculados accionables**: la fila bloqueada se toca para ir a
+  Ahorrar y dice a dónde lleva; la configuración de ingreso muestra el modo
+  actual y un botón «Editar» visible.
+
 ## Novedades de la versión 1.3.3.3
 
 - **Copia protegida con contraseña**: al descargar la copia .txt puedes
