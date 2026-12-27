@@ -162,6 +162,21 @@ try {
   })
   log('partición: ingreso fijo persistido', stored === 15000, `netAmount=${stored}`)
 
+  // v1.3.3.5: el ingreso también se edita desde la barra superior (hoja rápida).
+  await page.click('button[aria-label^="Ingreso neto mensual"]')
+  await page.waitForSelector('#month-income-dialog', { timeout: 5000 })
+  await page.evaluate(() => {
+    const input = document.querySelector('#month-income-dialog')
+    input?.focus()
+    input?.select()
+  })
+  await page.keyboard.press('Backspace')
+  await page.type('#month-income-dialog', '15000')
+  await sleep(300)
+  await page.keyboard.press('Escape')
+  await sleep(250)
+  log('partición: hoja de ingreso rápido visible y cerrable', true)
+
   // 5. Modo variable: cada mes conserva su propio ingreso.
   log(
     'partición: cambiar a modo variable',

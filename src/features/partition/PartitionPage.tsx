@@ -81,7 +81,7 @@ function CategoryRow({
             onClick={onEdit}
             aria-label={`${t('partition.editCategory')} · ${label}`}
             className={cn(
-              'block max-w-full truncate text-left text-[15px] font-medium text-text underline-offset-4 hover:underline',
+              'flex min-h-11 min-w-0 max-w-full items-center truncate text-left text-[15px] font-medium text-text underline-offset-4 hover:underline sm:min-h-0',
               category.paid && 'text-muted line-through decoration-success/70',
             )}
           >
@@ -102,7 +102,7 @@ function CategoryRow({
               aria-label={category.paid ? t('partition.markPending') : t('partition.markPaid')}
               title={category.paid ? t('partition.markPending') : t('partition.markPaid')}
               className={cn(
-                'inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold transition active:scale-95',
+                'inline-flex min-h-11 shrink-0 items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold transition active:scale-95 sm:min-h-0',
                 category.paid
                   ? 'bg-success text-on-success hover:brightness-95'
                   : 'bg-warning-soft text-on-warning-soft hover:brightness-95',
@@ -259,6 +259,7 @@ export function PartitionPage() {
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [categoriesOpen, setCategoriesOpen] = useState(true)
   const [configOpen, setConfigOpen] = useState(false)
+  const [incomeDialogOpen, setIncomeDialogOpen] = useState(false)
 
   const view = resolveBudget(state)
   const totals = computeTotals(view.categories, view.income)
@@ -427,15 +428,26 @@ export function PartitionPage() {
               size="sm"
               aria-label={t('partition.prevMonth')}
               onClick={() => setActiveMonth(shiftMonth(view.monthKey ?? currentMonthKey(), -1))}
-              className="h-9 w-9 rounded-full border border-border bg-surface p-0 hover:border-primary/50"
+              className="h-11 w-11 rounded-full border border-border bg-surface p-0 hover:border-primary/50 sm:h-9 sm:w-9"
             >
               <ChevronLeftIcon className="h-4.5 w-4.5" />
             </Button>
             <div className="min-w-0 text-center">
               <p className="truncate text-base font-semibold capitalize text-text">{monthName}</p>
-              <p className="mt-0.5 text-xs leading-relaxed text-muted">
-                {t('partition.totalsIncome')} {formatMoney(totals.income, 0)} · {t('partition.payday')}{' '}
-                {formatDate(nextPayday(state.income))}
+              <p className="mt-0.5 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-xs leading-relaxed text-muted">
+                <button
+                  type="button"
+                  onClick={() => setIncomeDialogOpen(true)}
+                  aria-label={`${t('partition.monthIncome')} · ${t('common.edit')}`}
+                  className="inline-flex min-h-11 items-center gap-1 font-medium text-primary-strong underline-offset-4 transition hover:underline sm:min-h-0"
+                >
+                  {t('partition.totalsIncome')} {formatMoney(totals.income, 0)}
+                  <PencilIcon className="h-3 w-3" />
+                </button>
+                <span aria-hidden="true">·</span>
+                <span>
+                  {t('partition.payday')} {formatDate(nextPayday(state.income))}
+                </span>
               </p>
             </div>
             <Button
@@ -443,7 +455,7 @@ export function PartitionPage() {
               size="sm"
               aria-label={t('partition.nextMonth')}
               onClick={() => setActiveMonth(shiftMonth(view.monthKey ?? currentMonthKey(), 1))}
-              className="h-9 w-9 rounded-full border border-border bg-surface p-0 hover:border-primary/50"
+              className="h-11 w-11 rounded-full border border-border bg-surface p-0 hover:border-primary/50 sm:h-9 sm:w-9"
             >
               <ChevronRightIcon className="h-4.5 w-4.5" />
             </Button>
@@ -461,7 +473,17 @@ export function PartitionPage() {
       ) : (
         <section className="flex items-center justify-between gap-3 border-b border-border pb-5">
           <p className="text-sm text-muted">{t('partition.netAmount')}</p>
-          <p className="figure text-xl font-semibold text-text">{formatMoney(totals.income, 0)}</p>
+          <button
+            type="button"
+            onClick={() => setIncomeDialogOpen(true)}
+            aria-label={`${t('partition.netAmount')} · ${t('common.edit')}`}
+            className="flex items-center gap-2 rounded-xl border border-border bg-surface px-3 py-2 transition hover:border-primary/50"
+          >
+            <span className="figure text-xl font-semibold text-text">
+              {formatMoney(totals.income, 0)}
+            </span>
+            <PencilIcon className="h-4 w-4 text-muted" />
+          </button>
         </section>
       )}
 
@@ -474,7 +496,7 @@ export function PartitionPage() {
             </div>
           </div>
 
-          <div className="h-80 sm:h-96 lg:h-[26rem]">
+          <div className="h-auto min-h-72 min-[420px]:min-h-80 sm:h-96 sm:min-h-0 lg:h-[26rem]">
             <IncomeChart
               style={state.settings.chartStyle}
               slices={slices}
@@ -528,6 +550,7 @@ export function PartitionPage() {
               <Button
                 size="sm"
                 variant="secondary"
+                className="min-h-11 sm:min-h-0"
                 icon={<PlusIcon className="h-4 w-4" />}
                 onClick={openCreate}
                 disabled={needsMonth}
@@ -574,7 +597,7 @@ export function PartitionPage() {
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder={`${t('common.name')}…`}
                 aria-label={t('common.name')}
-                className="h-10"
+                className="h-11 sm:h-10"
               />
               <Select
                 value={filterPreset}
@@ -582,7 +605,7 @@ export function PartitionPage() {
                   setFilterPreset(event.target.value as 'all' | CategoryPreset)
                 }
                 aria-label={t('partition.filterCategory')}
-                className="h-10"
+                className="h-11 sm:h-10"
               >
                 <option value="all">{t('partition.allCategories')}</option>
                 {presetOptions.map((preset) => (
@@ -595,7 +618,7 @@ export function PartitionPage() {
                 value={filterStatus}
                 onChange={(event) => setFilterStatus(event.target.value as StatusFilter)}
                 aria-label={t('partition.filterStatus')}
-                className="h-10"
+                className="h-11 sm:h-10"
               >
                 <option value="all">{t('partition.allStatuses')}</option>
                 <option value="paid">{t('partition.paid')}</option>
@@ -605,7 +628,7 @@ export function PartitionPage() {
                 value={sort}
                 onChange={(event) => setSort(event.target.value as SortValue)}
                 aria-label={t('partition.sortBy')}
-                className="h-10"
+                className="h-11 sm:h-10"
               >
                 <option value="date-desc">{t('partition.sortDateDesc')}</option>
                 <option value="date-asc">{t('partition.sortDateAsc')}</option>
@@ -912,6 +935,56 @@ export function PartitionPage() {
           </div>
         ) : null}
       </section>
+
+      {/* Ingreso rápido desde la barra de mes: una hoja enfocada, sin salir
+          de la gráfica ni abrir toda la configuración. */}
+      <Modal
+        open={incomeDialogOpen}
+        onClose={() => setIncomeDialogOpen(false)}
+        title={view.isVariable ? t('partition.monthIncome') : t('partition.netAmount')}
+        description={t('partition.netAmountHint')}
+        size="sm"
+        footer={
+          <div className="flex justify-end">
+            <Button onClick={() => setIncomeDialogOpen(false)}>{t('common.close')}</Button>
+          </div>
+        }
+      >
+        {needsMonth ? (
+          <div className="space-y-3">
+            <p className="text-sm font-semibold text-text">{t('partition.monthMissingTitle')}</p>
+            <p className="text-sm leading-relaxed text-muted">{t('partition.monthMissingText')}</p>
+            <Button
+              icon={<PlusIcon className="h-4 w-4" />}
+              onClick={() => {
+                createSelectedMonth()
+                setIncomeDialogOpen(false)
+              }}
+            >
+              {t('partition.createMonthBudget', { month: monthName })}
+            </Button>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <AffixedInput
+              id="month-income-dialog"
+              autoFocus
+              onFocus={(event) => event.currentTarget.select()}
+              inputMode="decimal"
+              prefix={currencySymbol}
+              value={view.isVariable ? monthIncome.value : netAmount.value}
+              onChange={view.isVariable ? monthIncome.onChange : netAmount.onChange}
+              placeholder="0"
+              aria-label={view.isVariable ? t('partition.monthIncome') : t('partition.netAmount')}
+              className="h-12 text-lg"
+            />
+            <p className="border-t border-border pt-3 text-sm text-muted">
+              {t('partition.payday')}:{' '}
+              <span className="font-medium text-text">{formatDate(nextPayday(state.income))}</span>
+            </p>
+          </div>
+        )}
+      </Modal>
 
       <CategoryDialog
         open={dialogOpen}

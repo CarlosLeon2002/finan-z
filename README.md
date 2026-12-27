@@ -32,6 +32,22 @@ dispositivo y la app funciona sin conexión.
   copias `.txt` que se comprueban antes de restaurar, repetición de la
   introducción, reinicio de datos e instalación como app (PWA).
 
+## Novedades de la versión 1.3.3.6
+
+- **Ingreso al toque, sin bajar**: tocar el ingreso en la barra del mes
+  abre una hoja enfocada solo para el monto (con el próximo cobro como
+  referencia). La gráfica sigue siendo la protagonista y la configuración
+  completa se mantiene plegada al final. Si el mes aún no existe, la hoja
+  lo crea desde ahí.
+- **Pulido móvil (360–430px)**: objetivos táctiles de 44px en controles
+  segmentados, chips de filtro, idioma, botones de mes, estado de pago e
+  inputs de filtro —sin cambiar el escritorio—; sin scroll horizontal.
+- **Gráfica hero en pantallas chicas**: alto mínimo real del canvas y
+  leyenda más baja y desplazable en móvil, para que el resumen no empuje
+  el desglose fuera de la vista.
+- **Aire inferior**: el contenido suma espacio sobre el dock/FAB (con
+  área segura) para que la última fila nunca quede tapada al final.
+
 ## Novedades de la versión 1.3.3.4
 
 - **Presupuesto intuitivo**: cada gasto se marca pagado/pendiente con un

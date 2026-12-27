@@ -34,7 +34,7 @@ export function ChartLegend({
   return (
     <div
       className={cn(
-        'max-h-32 shrink-0 overflow-y-auto overscroll-contain rounded-xl border border-border/70 bg-surface-2/60 p-1',
+        'max-h-24 shrink-0 overflow-y-auto overscroll-contain rounded-xl border border-border/70 bg-surface-2/60 p-1 sm:max-h-32',
         className,
       )}
       style={

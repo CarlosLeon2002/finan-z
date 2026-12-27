@@ -175,6 +175,25 @@ try {
   await page.waitForSelector('[data-row="category"]', { timeout: 5000 })
   await sleep(300)
 
+  // v1.3.3.5: ingreso rápido desde la barra de mes, sin tocar la gráfica.
+  await page.click('button[aria-label^="Ingreso de este mes"]')
+  await page.waitForSelector('#month-income-dialog', { timeout: 5000 })
+  await page.evaluate(() => {
+    const input = document.querySelector('#month-income-dialog')
+    input?.focus()
+    input?.select()
+  })
+  await page.keyboard.press('Backspace')
+  await page.type('#month-income-dialog', '5500')
+  await sleep(500)
+  const monthIncomeNow = await page.evaluate(() => {
+    const raw = JSON.parse(localStorage.getItem('finanzas-personales::state'))
+    return raw.data.budgets[0]?.income
+  })
+  log('ingreso rápido: la hoja guarda el monto del mes', monthIncomeNow === 5500, `income=${monthIncomeNow}`)
+  await page.keyboard.press('Escape')
+  await sleep(300)
+
   // v1.3.2: el tooltip de la gráfica no debe quedarse flotando al hacer scroll.
   const chartRect = await page.evaluate(() => {
     const rect = document.querySelector('canvas')?.getBoundingClientRect()

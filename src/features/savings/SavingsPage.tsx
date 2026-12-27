@@ -120,7 +120,7 @@ function FeaturedGoal({ goal, onOpen, onEdit }: GoalShowProps) {
         <Badge tone={tone === 'danger' ? 'danger' : tone === 'success' ? 'success' : 'primary'}>
           {isComplete ? t('savings.completedBadge') : t(TERM_LABEL_KEY[math.term])}
         </Badge>
-        <Button size="sm" variant="secondary" onClick={onOpen}>
+        <Button size="sm" variant="secondary" className="min-h-11 sm:min-h-0" onClick={onOpen}>
           {t('savings.openDetail')}
         </Button>
       </div>
@@ -172,7 +172,7 @@ function GoalRow({ goal, onOpen, onEdit }: GoalShowProps) {
       >
         <PencilIcon className="h-4 w-4" />
       </button>
-      <Button size="sm" variant="ghost" onClick={onOpen} className="shrink-0">
+      <Button size="sm" variant="ghost" onClick={onOpen} className="min-h-11 shrink-0 sm:min-h-0">
         {t('savings.openDetail')}
       </Button>
     </li>

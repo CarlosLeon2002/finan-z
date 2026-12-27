@@ -87,7 +87,7 @@ export function Chip({ selected, onClick, icon, children, className }: ChipProps
       aria-pressed={selected}
       onClick={onClick}
       className={cn(
-        'inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-medium transition-all',
+        'inline-flex min-h-11 items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-medium transition-all sm:min-h-0',
         selected
           ? 'border-primary bg-primary-soft text-on-primary-soft'
           : 'border-border bg-surface text-muted hover:border-primary/40 hover:text-text',

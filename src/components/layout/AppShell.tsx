@@ -138,7 +138,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <button
             type="button"
             onClick={toggleLocale}
-            className="col-start-3 flex h-9 items-center gap-1.5 justify-self-end rounded-xl border border-border bg-surface px-2.5 text-sm font-medium text-muted transition hover:text-text"
+            className="col-start-3 flex h-11 items-center gap-1.5 justify-self-end rounded-xl border border-border bg-surface px-3 text-sm font-medium text-muted transition hover:text-text sm:h-9 sm:px-2.5"
             title={t('settings.language')}
             aria-label={t('settings.language')}
           >
@@ -148,7 +148,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl px-5 pb-[calc(7.5rem+env(safe-area-inset-bottom))] pt-7 sm:px-8 md:pt-10">
+      <main className="mx-auto w-full max-w-6xl px-5 pb-[calc(8.5rem+env(safe-area-inset-bottom))] pt-7 sm:px-8 sm:pb-[calc(7.5rem+env(safe-area-inset-bottom))] md:pt-10">
         {children}
       </main>
 

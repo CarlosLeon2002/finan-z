@@ -123,7 +123,7 @@ export function AllocationDoughnut({
 
   return (
     <div className={cn('flex h-full min-h-48 w-full flex-col', className)}>
-      <div role="img" aria-label={ariaSummary} className="relative min-h-0 flex-1">
+      <div role="img" aria-label={ariaSummary} className="relative min-h-44 flex-1 sm:min-h-0">
         <Doughnut data={data} options={options} />
         <div className="pointer-events-none absolute inset-0 grid place-items-center">
           <div className="max-w-[62%] text-center">
