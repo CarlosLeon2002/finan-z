@@ -1,5 +1,6 @@
 // Verificación funcional de la v1.3.0 sobre el build de producción.
 // Uso: node scripts/verify-v1.3.mjs [url]
+import { tmpdir } from 'node:os'
 import puppeteer from 'puppeteer'
 
 const BASE = process.argv[2] ?? 'http://localhost:4173/'
@@ -286,7 +287,7 @@ try {
     button?.click()
   })
   await sleep(250)
-  await page.screenshot({ path: `/tmp/opencode/v13-partition${SUFFIX}.png`, fullPage: true })
+  await page.screenshot({ path: `${tmpdir()}/opencode/v13-partition${SUFFIX}.png`, fullPage: true })
 
   await page.type('input[aria-label="Nombre"]', 'trans')
   await sleep(250)
@@ -433,7 +434,7 @@ try {
 
   await page.setViewport({ width: 390, height: 844 })
   await sleep(350)
-  await page.screenshot({ path: `/tmp/opencode/v13-mobile${SUFFIX}.png`, fullPage: true })
+  await page.screenshot({ path: `${tmpdir()}/opencode/v13-mobile${SUFFIX}.png`, fullPage: true })
   log('sin errores JS en consola', errors.length === 0, errors.slice(0, 3).join(' | '))
 } catch (error) {
   log('ejecución', false, error.message)

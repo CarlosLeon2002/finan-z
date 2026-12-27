@@ -1,4 +1,5 @@
 // Captura puntual: formulario de meta y su bloque de duración en móvil estrecho.
+import { tmpdir } from 'node:os'
 import puppeteer from 'puppeteer'
 
 const BASE = process.argv[2] ?? 'http://localhost:4173/'
@@ -28,14 +29,14 @@ for (const width of [320, 360]) {
     btn?.click()
   })
   await sleep(600)
-  await page.screenshot({ path: `/tmp/opencode/m${width}-goalform.png` })
+  await page.screenshot({ path: `${tmpdir()}/opencode/m${width}-goalform.png` })
 
   await page.evaluate(() => {
     const d = document.querySelector('[role="dialog"] .overflow-y-auto')
     if (d) d.scrollTop = 560
   })
   await sleep(400)
-  await page.screenshot({ path: `/tmp/opencode/m${width}-goalduration.png` })
+  await page.screenshot({ path: `${tmpdir()}/opencode/m${width}-goalduration.png` })
 
   await page.close()
 }

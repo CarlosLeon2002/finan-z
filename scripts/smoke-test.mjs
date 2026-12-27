@@ -1,12 +1,13 @@
 // Smoke test visual/funcional con Puppeteer sobre el build de producción.
 // node scripts/smoke-test.mjs [url]
+import { tmpdir } from 'node:os'
 import fs from 'node:fs'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
 import puppeteer from 'puppeteer'
 
 const BASE = process.argv[2] ?? 'http://localhost:4173/'
-const DOWNLOAD_DIR = '/tmp/opencode/financ-ing-smoke-downloads'
+const DOWNLOAD_DIR = `${tmpdir()}/opencode/financ-ing-smoke-downloads`
 const results = []
 const log = (name, ok, extra = '') => {
   results.push({ name, ok })
@@ -264,6 +265,52 @@ try {
     `budgets=${restored?.budgets}, income=${restored?.income}`,
   )
 
+  // v1.3.3.3: copia cifrada con contraseña (exportar, importar pidiéndola).
+  fs.unlinkSync(downloaded)
+  await page.click('input[type="checkbox"]')
+  await page.type('#export-password', 'clave-super-segura')
+  const beforeEncrypted = new Set(fs.readdirSync(DOWNLOAD_DIR))
+  log(
+    'copia cifrada: descargar',
+    await clickButton(page, /Descargar copia|Download .txt copy/),
+  )
+  const downloadedEncrypted = await waitForDownload(beforeEncrypted)
+  const encryptedText = fs.readFileSync(downloadedEncrypted, 'utf8')
+  log(
+    'copia cifrada: sin montos en claro',
+    encryptedText.includes('"encrypted": true') && !encryptedText.includes('15000'),
+  )
+  const encryptedInput = await page.$('input[type="file"]')
+  await encryptedInput.uploadFile(downloadedEncrypted)
+  await page.waitForFunction(() => /Copia cifrada|Encrypted copy/.test(document.body.innerText), {
+    timeout: 5000,
+  })
+  log('copia cifrada: pide la contraseña al importar', true)
+  await page.type('#import-password', 'clave-equivocada')
+  await clickButton(page, /Abrir copia|Open copy/)
+  await sleep(600)
+  log(
+    'copia cifrada: contraseña errónea rechazada',
+    await page.evaluate(() => /no abre esta copia|doesn’t open this copy/.test(document.body.innerText)),
+  )
+  await page.evaluate(() => {
+    const input = document.querySelector('#import-password')
+    input?.focus()
+    input?.select()
+  })
+  await page.keyboard.type('clave-super-segura')
+  await clickButton(page, /Abrir copia|Open copy/)
+  await page.waitForFunction(
+    () => /Así quedará tu información|what your data will look like/i.test(document.body.innerText),
+    { timeout: 8000 },
+  )
+  log(
+    'copia cifrada: desbloquea y muestra el resumen',
+    await page.evaluate(() => /AES-256-GCM/.test(document.body.innerText)),
+  )
+  await clickButton(page, /^Cancelar$|^Cancel$/)
+  await sleep(300)
+
   // Compatibilidad: una copia de v1.2 usa otra cabecera y otro identificador
   // de formato. Debe seguir validándose y previsualizándose.
   const beginMarker = '# PAYLOAD-BEGIN\n'
@@ -375,11 +422,11 @@ try {
   // Capturas para revisión visual.
   await page.goto(`${BASE}#/home`, { waitUntil: 'networkidle0' })
   await sleep(400)
-  await page.screenshot({ path: '/tmp/opencode/home.png', fullPage: true })
+  await page.screenshot({ path: `${tmpdir()}/opencode/home.png`, fullPage: true })
   await page.goto(`${BASE}#/partition`, { waitUntil: 'networkidle0' })
   await sleep(400)
-  await page.screenshot({ path: '/tmp/opencode/partition.png', fullPage: true })
-  console.log('capturas: /tmp/opencode/home.png y partition.png')
+  await page.screenshot({ path: `${tmpdir()}/opencode/partition.png`, fullPage: true })
+  console.log(`capturas: ${tmpdir()}/opencode/home.png y partition.png`)
 } catch (err) {
   log('ejecución', false, err.message)
 } finally {

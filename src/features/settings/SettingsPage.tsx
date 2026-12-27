@@ -17,7 +17,7 @@ import { cn } from '../../lib/cn'
 import type { TranslationKey } from '../../i18n/types'
 import { Button } from '../../components/ui/Button'
 import { Card, SectionHeader } from '../../components/ui/Card'
-import { Field, Select } from '../../components/ui/Field'
+import { Field, Input, Select } from '../../components/ui/Field'
 import {
   AlertTriangleIcon,
   BarChartIcon,
@@ -48,6 +48,8 @@ const IMPORT_ERROR_KEY: Record<ImportViewError, TranslationKey> = {
   checksum: 'settings.importErrorChecksum',
   corrupt: 'settings.importErrorCorrupt',
   schema: 'settings.importErrorSchema',
+  encrypted: 'settings.importErrorEncrypted',
+  password: 'settings.importErrorPassword',
   read: 'settings.importErrorRead',
 }
 
@@ -297,6 +299,11 @@ export function SettingsPage() {
   const [importSuccess, setImportSuccess] = useState<ImportSummary | null>(null)
   const [exporting, setExporting] = useState(false)
   const [exportError, setExportError] = useState(false)
+  const [encryptExport, setEncryptExport] = useState(false)
+  const [exportPassword, setExportPassword] = useState('')
+  const [pendingText, setPendingText] = useState<string | null>(null)
+  const [importPassword, setImportPassword] = useState('')
+  const [unlockError, setUnlockError] = useState(false)
 
   const sizeBytes = getStateSize(state)
   const sizeText =
@@ -304,11 +311,25 @@ export function SettingsPage() {
       ? `${sizeBytes} B`
       : `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(sizeBytes / 1024)} KB`
 
+  const previewAssignedTotal = preview
+    ? (() => {
+        const st = preview.state
+        const cats =
+          st.settings.budgetMode === 'variable' && st.budgets.length > 0
+            ? (st.budgets.find((budget) => budget.id === st.settings.activeMonth) ?? st.budgets[0])
+                .categories
+            : st.categories
+        return cats.reduce((sum, category) => sum + category.amount, 0)
+      })()
+    : 0
+
   const handleExport = async () => {
     setExporting(true)
     setExportError(false)
     try {
-      await downloadExport(state, i18n)
+      await downloadExport(state, i18n, encryptExport ? exportPassword : undefined)
+      setExportPassword('')
+      setEncryptExport(false)
     } catch (error) {
       console.warn('No se pudo generar el respaldo', error)
       setExportError(true)
@@ -334,12 +355,35 @@ export function SettingsPage() {
     }
 
     setReading(true)
+    let fileText = ''
     try {
-      const text = await file.text()
-      const parsed = await parseBackupText(text)
+      fileText = await file.text()
+      const parsed = await parseBackupText(fileText)
       setPreview(parsed)
     } catch (error) {
-      setImportError(error instanceof BackupError ? error.code : 'read')
+      if (error instanceof BackupError && error.code === 'encrypted') {
+        setPendingText(fileText)
+        setImportPassword('')
+        setUnlockError(false)
+      } else {
+        setImportError(error instanceof BackupError ? error.code : 'read')
+      }
+    } finally {
+      setReading(false)
+    }
+  }
+
+  const unlockBackup = async () => {
+    if (!pendingText) return
+    setReading(true)
+    setUnlockError(false)
+    try {
+      const parsed = await parseBackupText(pendingText, importPassword)
+      setPreview(parsed)
+      setPendingText(null)
+      setImportPassword('')
+    } catch {
+      setUnlockError(true)
     } finally {
       setReading(false)
     }
@@ -521,11 +565,38 @@ export function SettingsPage() {
               <ShieldIcon className="h-3.5 w-3.5 text-success" />
               {t('settings.exportFormat')}
             </p>
+            <label className="mt-3 flex cursor-pointer items-center gap-2 text-sm text-text">
+              <input
+                type="checkbox"
+                checked={encryptExport}
+                onChange={(event) => setEncryptExport(event.target.checked)}
+                className="h-4 w-4 accent-primary"
+              />
+              {t('settings.exportEncrypt')}
+            </label>
+            {encryptExport ? (
+              <div className="mt-2">
+                <Field label={t('settings.exportPassword')} htmlFor="export-password">
+                  <Input
+                    id="export-password"
+                    type="password"
+                    autoComplete="new-password"
+                    value={exportPassword}
+                    onChange={(event) => setExportPassword(event.target.value)}
+                    placeholder={t('settings.exportPasswordPlaceholder')}
+                  />
+                </Field>
+              </div>
+            ) : (
+              <p className="mt-2 text-xs leading-relaxed text-muted">
+                {t('settings.exportPlainWarning')}
+              </p>
+            )}
             <Button
               className="mt-3"
               icon={<DownloadIcon className="h-4 w-4" />}
               onClick={handleExport}
-              disabled={exporting}
+              disabled={exporting || (encryptExport && exportPassword.length < 8)}
             >
               {exporting ? t('settings.exportWorking') : t('settings.exportAction')}
             </Button>
@@ -618,6 +689,61 @@ export function SettingsPage() {
         </p>
       </Card>
 
+      {pendingText && !preview ? (
+        <Modal
+          open
+          onClose={() => {
+            setPendingText(null)
+            setImportPassword('')
+            setUnlockError(false)
+          }}
+          title={t('settings.importPasswordTitle')}
+          description={importFileName}
+          footer={
+            <div className="flex justify-end gap-2">
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  setPendingText(null)
+                  setImportPassword('')
+                  setUnlockError(false)
+                }}
+              >
+                {t('common.cancel')}
+              </Button>
+              <Button
+                onClick={unlockBackup}
+                icon={<CheckIcon className="h-4 w-4" />}
+                disabled={reading || importPassword.length === 0}
+              >
+                {t('settings.importPasswordAction')}
+              </Button>
+            </div>
+          }
+        >
+          <div className="space-y-3">
+            <p className="text-sm leading-relaxed text-muted">{t('settings.importPasswordHint')}</p>
+            <Field label={t('settings.exportPassword')} htmlFor="import-password">
+              <Input
+                id="import-password"
+                type="password"
+                autoComplete="current-password"
+                value={importPassword}
+                onChange={(event) => setImportPassword(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' && importPassword.length > 0) void unlockBackup()
+                }}
+              />
+            </Field>
+            {unlockError ? (
+              <p role="alert" className="text-sm font-medium text-danger">
+                {t('settings.importErrorPassword')}
+              </p>
+            ) : null}
+          </div>
+        </Modal>
+      ) : null}
+
       {preview ? (
         <Modal
           open
@@ -689,6 +815,20 @@ export function SettingsPage() {
                 {formatMoney(preview.state.income.netAmount)}
               </span>
             </div>
+
+            <div className="flex items-center justify-between gap-3 rounded-2xl bg-surface-2 p-3.5 text-sm">
+              <span className="text-muted">{t('partition.totalsAssigned')}</span>
+              <span className="figure font-semibold text-text">
+                {formatMoney(previewAssignedTotal)}
+              </span>
+            </div>
+
+            {preview.encrypted ? (
+              <div className="flex items-center justify-between gap-3 rounded-2xl bg-surface-2 p-3.5 text-sm">
+                <span className="text-muted">{t('settings.importPasswordTitle')}</span>
+                <span className="font-medium text-text">AES-256-GCM</span>
+              </div>
+            ) : null}
 
             <p className="flex items-start gap-2 rounded-2xl border border-success/30 bg-success-soft p-3 text-xs leading-relaxed text-on-success-soft">
               <ShieldIcon className="mt-0.5 h-4 w-4 shrink-0" />

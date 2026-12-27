@@ -32,6 +32,19 @@ dispositivo y la app funciona sin conexión.
   copias `.txt` que se comprueban antes de restaurar, repetición de la
   introducción, reinicio de datos e instalación como app (PWA).
 
+## Novedades de la versión 1.3.3.3
+
+- **Copia protegida con contraseña**: al descargar la copia .txt puedes
+  cifrarla (AES-256-GCM); el archivo no deja ver tus números en claro y al
+  restaurarla la app pide la contraseña. Sin contraseña sigue funcionando
+  como antes, y la app lo advierte.
+- **Cabeceras de seguridad**: CSP estricta (sin scripts en línea: el tema
+  inicial vive en `theme-init.js`), `nosniff` y `Referrer-Policy` en el
+  build servido y en `public/_headers` para hosts estáticos.
+- **Dependencias al día**: Vite y el resto dentro de rango actualizados
+  (la auditoría de producción queda en cero), y el logo fuente salió de
+  `public/` para no ensuciar el build.
+
 ## Novedades de la versión 1.3.3.2
 
 - **Auditoría móvil**: sin desborde horizontal a 320px en Presupuesto; la

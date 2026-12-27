@@ -12,28 +12,9 @@
     />
     <meta name="color-scheme" content="light dark" />
     <title>Financ-ING</title>
-    <!-- Aplica tema y acento guardados antes del primer pintado (sin parpadeo). -->
-    <script>
-      ;(function () {
-        try {
-          var raw = localStorage.getItem('finanzas-personales::state')
-          var record = raw ? JSON.parse(raw) : null
-          var settings = (record && record.data && record.data.settings) || {}
-          var mode = settings.themeMode || 'auto'
-          var dark =
-            mode === 'dark' ||
-            (mode !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)
-          var root = document.documentElement
-          root.setAttribute('data-theme', dark ? 'dark' : 'light')
-          if (settings.accent) root.setAttribute('data-accent', settings.accent)
-          root.style.colorScheme = dark ? 'dark' : 'light'
-          var meta = document.querySelector('meta[name="theme-color"]')
-          if (meta) meta.setAttribute('content', dark ? '#0a0d16' : '#0f7a55')
-        } catch (error) {
-          /* Estado ilegible: se usa el tema por defecto. */
-        }
-      })()
-    </script>
+    <!-- Aplica tema y acento guardados antes del primer pintado (sin parpadeo).
+     Archivo externo a propósito: permite un CSP estricto sin 'unsafe-inline'. -->
+    <script src="/theme-init.js"></script>
   </head>
   <body>
     <div id="root"></div>

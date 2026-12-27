@@ -1,5 +1,6 @@
 // Captura las 4 variantes de la gráfica principal (dona/barras/medidor/apilada)
 // en el Panel y en Partición, según la preferencia guardada en Ajustes.
+import { tmpdir } from 'node:os'
 import puppeteer from 'puppeteer'
 
 const BASE = process.argv[2] ?? 'http://localhost:4173/'
@@ -45,11 +46,11 @@ for (const style of ['donut', 'ranking', 'gauge', 'stacked']) {
 
   await page.goto(`${BASE}#/home`, { waitUntil: 'networkidle0' })
   await sleep(700)
-  await page.screenshot({ path: `/tmp/opencode/chart-${style}-home.png` })
+  await page.screenshot({ path: `${tmpdir()}/opencode/chart-${style}-home.png` })
 
   await page.goto(`${BASE}#/partition`, { waitUntil: 'networkidle0' })
   await sleep(700)
-  await page.screenshot({ path: `/tmp/opencode/chart-${style}-partition.png` })
+  await page.screenshot({ path: `${tmpdir()}/opencode/chart-${style}-partition.png` })
 
   await page.close()
 }
@@ -62,7 +63,7 @@ await page.goto(`${BASE}#/settings`, { waitUntil: 'networkidle0' })
 await sleep(500)
 await page.evaluate(() => window.scrollTo(0, 520))
 await sleep(300)
-await page.screenshot({ path: `/tmp/opencode/chart-settings.png` })
+await page.screenshot({ path: `${tmpdir()}/opencode/chart-settings.png` })
 await page.close()
 
 await browser.close()

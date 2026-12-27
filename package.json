@@ -1,7 +1,7 @@
 {
   "name": "financ-ing",
   "private": true,
-  "version": "1.3.3.2",
+  "version": "1.3.3.3",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,7 +11,8 @@
     "icons": "node scripts/generate-icons.mjs",
     "smoke": "node scripts/smoke-test.mjs",
     "verify": "node scripts/verify-v1.3.mjs",
-    "capture": "node scripts/capture-ui.mjs"
+    "capture": "node scripts/capture-ui.mjs",
+    "audit:prod": "npm audit --omit=dev"
   },
   "dependencies": {
     "canvas-confetti": "^1.9.4",

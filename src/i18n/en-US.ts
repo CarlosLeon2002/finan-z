@@ -486,6 +486,11 @@ export const enUS: Dict = {
     exportAction: 'Download .txt copy',
     exportWorking: 'Preparing your copy…',
     exportError: 'We couldn’t create the copy in this browser. Please try again.',
+    exportEncrypt: 'Protect the copy with a password',
+    exportPassword: 'Backup password',
+    exportPasswordPlaceholder: 'At least 8 characters',
+    exportPlainWarning:
+      'Without a password, the copy reads as plain text: anyone with the file can see your numbers. Keep it somewhere private.',
     exportFormat: 'A Financ-ING copy',
     importTitle: 'Restore from a .txt copy',
     importHint:
@@ -516,6 +521,11 @@ export const enUS: Dict = {
     importErrorCorrupt: 'We couldn’t read the whole copy. Download it again.',
     importErrorSchema: 'Some data in the copy isn’t valid. Create a new copy from Financ-ING.',
     importErrorRead: 'We couldn’t read the file. Please try again.',
+    importErrorEncrypted: 'This copy is encrypted. Enter its password to open it.',
+    importErrorPassword: 'That password doesn’t open this copy. Check it and try again.',
+    importPasswordTitle: 'Encrypted copy',
+    importPasswordHint: 'Type the password this copy was protected with.',
+    importPasswordAction: 'Open copy',
     onboardingTitle: 'Introduction',
     onboardingHint: 'Watch the introduction and the notice about where your data is stored again.',
     onboardingAction: 'View introduction',
@@ -569,6 +579,8 @@ export const enUS: Dict = {
   exportDoc: {
     title: 'YOUR FINANC-ING COPY',
     generated: 'Generated',
+    encryptedNote:
+      'This copy is encrypted with a password: its contents can’t be read without it. Restoring it will ask for the password.',
     language: 'Language',
     currency: 'Currency',
     mode: 'How you budget',

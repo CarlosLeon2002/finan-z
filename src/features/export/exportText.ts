@@ -23,7 +23,11 @@ function localeLabel(t: I18nValue['t'], locale: Locale): string {
  * bloque estructurado firmado que la app usa para restaurar los datos.
  * Se genera en el propio dispositivo; nada viaja por la red.
  */
-export async function buildExportText(state: AppState, i18n: I18nValue): Promise<string> {
+export async function buildExportText(
+  state: AppState,
+  i18n: I18nValue,
+  passphrase?: string,
+): Promise<string> {
   const { t, locale, formatMoney, formatPercent, formatDate, formatDateTime, formatDuration, currencyName } = i18n
   const lines: string[] = []
   const view = resolveBudget(state)
@@ -33,15 +37,30 @@ export async function buildExportText(state: AppState, i18n: I18nValue): Promise
   lines.push(RULE)
   lines.push(`${t('exportDoc.generated')}: ${formatDateTime(new Date())}`)
   lines.push(`${t('exportDoc.language')}: ${localeLabel(t, locale)}`)
-  lines.push(`${t('exportDoc.currency')}: ${state.settings.currency} — ${currencyName(state.settings.currency)}`)
-  lines.push(
-    `${t('exportDoc.mode')}: ${
-      state.settings.budgetMode === 'variable'
-        ? t('exportDoc.modeVariable')
-        : t('exportDoc.modeFixed')
-    }`,
-  )
+  if (!passphrase) {
+    lines.push(`${t('exportDoc.currency')}: ${state.settings.currency} — ${currencyName(state.settings.currency)}`)
+    lines.push(
+      `${t('exportDoc.mode')}: ${
+        state.settings.budgetMode === 'variable'
+          ? t('exportDoc.modeVariable')
+          : t('exportDoc.modeFixed')
+      }`,
+    )
+  }
   lines.push('')
+
+  // Copia cifrada: sin reporte legible (filtraría los montos que se protegen).
+  if (passphrase) {
+    lines.push(t('exportDoc.encryptedNote'))
+    lines.push('')
+    lines.push(RULE)
+    lines.push(` ${t('exportDoc.backupNote')}`)
+    lines.push(RULE)
+    lines.push('')
+    lines.push(await buildBackupBlock(state, passphrase))
+    lines.push('')
+    return lines.join('\n')
+  }
 
   // 1. Ingreso -------------------------------------------------------------
   const totals = computeTotals(view.categories, view.income)
@@ -155,8 +174,12 @@ export async function buildExportText(state: AppState, i18n: I18nValue): Promise
 }
 
 /** Genera y descarga el archivo `.txt` en el dispositivo. */
-export async function downloadExport(state: AppState, i18n: I18nValue): Promise<void> {
-  const content = await buildExportText(state, i18n)
+export async function downloadExport(
+  state: AppState,
+  i18n: I18nValue,
+  passphrase?: string,
+): Promise<void> {
+  const content = await buildExportText(state, i18n, passphrase)
   const blob = new Blob([content], { type: 'text/plain;charset=utf-8' })
   const url = URL.createObjectURL(blob)
 

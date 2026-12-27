@@ -492,6 +492,11 @@ export const es419 = {
     exportAction: 'Descargar copia .txt',
     exportWorking: 'Preparando tu copia…',
     exportError: 'No pudimos crear la copia en este navegador. Inténtalo de nuevo.',
+    exportEncrypt: 'Proteger la copia con contraseña',
+    exportPassword: 'Contraseña de la copia',
+    exportPasswordPlaceholder: 'Mínimo 8 caracteres',
+    exportPlainWarning:
+      'Sin contraseña, la copia se lee como texto: cualquiera con el archivo puede ver tus números. Guárdala en un lugar privado.',
     exportFormat: 'Copia de Financ-ING',
     importTitle: 'Restaurar desde una copia .txt',
     importHint:
@@ -523,6 +528,11 @@ export const es419 = {
     importErrorSchema:
       'Algunos datos de la copia no son válidos. Genera una copia nueva desde Financ-ING.',
     importErrorRead: 'No pudimos leer el archivo. Inténtalo de nuevo.',
+    importErrorEncrypted: 'Esta copia está cifrada. Escribe su contraseña para abrirla.',
+    importErrorPassword: 'Esa contraseña no abre esta copia. Revisa e inténtalo otra vez.',
+    importPasswordTitle: 'Copia cifrada',
+    importPasswordHint: 'Escribe la contraseña con la que se protegió esta copia.',
+    importPasswordAction: 'Abrir copia',
     onboardingTitle: 'Introducción',
     onboardingHint: 'Vuelve a ver la introducción y el aviso sobre dónde se guardan tus datos.',
     onboardingAction: 'Ver introducción',
@@ -576,6 +586,8 @@ export const es419 = {
   exportDoc: {
     title: 'TU COPIA DE FINANC-ING',
     generated: 'Generado',
+    encryptedNote:
+      'Esta copia está cifrada con una contraseña: su contenido no se puede leer sin ella. Al restaurarla, la app pedirá la contraseña.',
     language: 'Idioma',
     currency: 'Moneda',
     mode: 'Cómo presupuestas',

@@ -1,4 +1,5 @@
 // Capturas en móvil estrecho para revisión visual de solapamientos.
+import { tmpdir } from 'node:os'
 import puppeteer from 'puppeteer'
 
 const BASE = process.argv[2] ?? 'http://localhost:4173/'
@@ -48,7 +49,7 @@ for (const width of [320, 360]) {
   for (const [name, route] of shots) {
     await page.goto(`${BASE}${route}`, { waitUntil: 'networkidle0' })
     await sleep(500)
-    await page.screenshot({ path: `/tmp/opencode/m${width}-${name}.png`, fullPage: true })
+    await page.screenshot({ path: `${tmpdir()}/opencode/m${width}-${name}.png`, fullPage: true })
   }
 
   // Diálogo meta (modo calendario: fila duración + segmentado)
@@ -58,7 +59,7 @@ for (const width of [320, 360]) {
     btn?.click()
   })
   await sleep(600)
-  await page.screenshot({ path: `/tmp/opencode/m${width}-goalform.png`, fullPage: false })
+  await page.screenshot({ path: `${tmpdir()}/opencode/m${width}-goalform.png`, fullPage: false })
 
   // Diálogo detalle meta
   await page.goto(`${BASE}#/savings`, { waitUntil: 'networkidle0' })
@@ -67,10 +68,10 @@ for (const width of [320, 360]) {
     btn?.click()
   })
   await sleep(600)
-  await page.screenshot({ path: `/tmp/opencode/m${width}-goaldetail.png`, fullPage: false })
+  await page.screenshot({ path: `${tmpdir()}/opencode/m${width}-goaldetail.png`, fullPage: false })
 
   await page.close()
 }
 
 await browser.close()
-console.log('capturas listas en /tmp/opencode/m32*.png y m36*.png')
+console.log(`capturas listas en ${tmpdir()}/opencode/m32*.png y m36*.png`)

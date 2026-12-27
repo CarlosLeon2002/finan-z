@@ -3,9 +3,20 @@ import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
+// Cabeceras de seguridad para el build servido (preview y hosting estático;
+// el mismo juego va en public/_headers para hosts tipo Netlify/Cloudflare).
+// Ojo: no van en `server` porque un CSP estricto rompería el HMR de desarrollo.
+const SECURITY_HEADERS = {
+  'Content-Security-Policy':
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'no-referrer',
+}
+
 // Toda la configuración del build vive aquí: React, Tailwind y el empaquetado
 // como PWA (manifest + service worker para uso 100 % offline).
 export default defineConfig({
+  preview: { headers: SECURITY_HEADERS },
   plugins: [
     react(),
     tailwindcss(),

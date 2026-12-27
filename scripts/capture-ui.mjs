@@ -1,4 +1,5 @@
 // Captura la app en varios temas/acentos para revisión visual.
+import { tmpdir } from 'node:os'
 import puppeteer from 'puppeteer'
 
 const BASE = process.argv[2] ?? 'http://localhost:4173/'
@@ -43,8 +44,8 @@ async function capture(name, { accent, themeMode, route = '#/home', width = 1280
 
   await page.goto(`${BASE}${route}`, { waitUntil: 'networkidle0' })
   await sleep(1800)
-  await page.screenshot({ path: `/tmp/opencode/${name}.png`, fullPage: false })
-  console.log(`captura: /tmp/opencode/${name}.png`)
+  await page.screenshot({ path: `${tmpdir()}/opencode/${name}.png`, fullPage: false })
+  console.log(`captura: ${tmpdir()}/opencode/${name}.png`)
   await page.close()
 }
 

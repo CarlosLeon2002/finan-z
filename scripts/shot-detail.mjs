@@ -1,4 +1,5 @@
 // Captura el detalle de meta con las nuevas barras de aportes mensuales.
+import { tmpdir } from 'node:os'
 import puppeteer from 'puppeteer'
 
 const BASE = process.argv[2] ?? 'http://localhost:4173/'
@@ -50,7 +51,7 @@ await page.evaluate(() => {
   if (d) d.scrollTop = 640
 })
 await sleep(500)
-await page.screenshot({ path: '/tmp/opencode/detail-contrib.png' })
+await page.screenshot({ path: `${tmpdir()}/opencode/detail-contrib.png` })
 
 await browser.close()
 console.log('ok')

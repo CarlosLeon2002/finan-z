@@ -3,7 +3,8 @@
  * Uso: npm run icons
  *
  * Requiere ImageMagick (`magick`) en el PATH. El logo original vive en
- * `public/brand/financ-ing-logo.jpg` (1024×1024): un cuadrado verde redondeado
+ * `assets-src/financ-ing-logo.jpg` (1024×1024, fuera de `public/` para que el
+ * build no lo copie a `dist/`): un cuadrado verde redondeado
  * (≈854×854 en +85+85) con el símbolo y el wordmark.
  *
  * Clave del arreglo v1.3.1: cada icono es UN recorte continuo de ese verde.
@@ -19,7 +20,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
-const SOURCE = join(ROOT, 'public/brand/financ-ing-logo.jpg')
+const SOURCE = join(ROOT, 'assets-src/financ-ing-logo.jpg')
 const ICONS = join(ROOT, 'public/icons')
 const CACHE = join(ROOT, 'node_modules/.cache/financ-ing-icons')
 const MASTER = join(CACHE, 'master-512.png')

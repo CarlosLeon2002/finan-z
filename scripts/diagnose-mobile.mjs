@@ -1,4 +1,5 @@
 // Diagnóstico: captura rutas y diálogos en pantallas muy pequeñas para detectar solapes.
+import { tmpdir } from 'node:os'
 import puppeteer from 'puppeteer'
 
 const BASE = process.argv[2] ?? 'http://localhost:4173/'
@@ -44,8 +45,8 @@ async function newPage(width, height) {
 
 async function shot(page, name) {
   await sleep(600)
-  await page.screenshot({ path: `/tmp/opencode/${name}.png`, fullPage: true })
-  console.log(`captura: /tmp/opencode/${name}.png`)
+  await page.screenshot({ path: `${tmpdir()}/opencode/${name}.png`, fullPage: true })
+  console.log(`captura: ${tmpdir()}/opencode/${name}.png`)
 }
 
 // Detección de desborde horizontal (scroll que no debería existir).

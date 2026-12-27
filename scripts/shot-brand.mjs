@@ -1,4 +1,5 @@
 // Verifica el branding "Financ-ING" en la cabecera y captura el acento V-Rock.
+import { tmpdir } from 'node:os'
 import puppeteer from 'puppeteer'
 
 const BASE = process.argv[2] ?? 'http://localhost:4173/'
@@ -35,7 +36,7 @@ const cssPrimary = await p1.evaluate(() =>
   getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim(),
 )
 console.log('CSS --color-primary (vrock):', cssPrimary)
-await p1.screenshot({ path: '/tmp/opencode/brand-vrock.png' })
+await p1.screenshot({ path: `${tmpdir()}/opencode/brand-vrock.png` })
 await p1.close()
 
 await browser.close()
