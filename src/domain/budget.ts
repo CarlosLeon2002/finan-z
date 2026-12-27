@@ -1,5 +1,6 @@
 import type { AppState, BudgetMonth, ExpenseCategory, Locale } from '../types'
 import { createId } from '../lib/id'
+import { todayISO } from '../lib/dates'
 import { DEFAULT_CATEGORY_PRESETS, createCategory } from './partition'
 
 /**
@@ -94,6 +95,10 @@ export function createMonthBudget(
       ...category,
       id: createId(),
       amount: copyAmounts ? Math.max(0, category.amount) : 0,
+      // Un mes nuevo nace sin pagos hechos; al migrar desde el modo fijo se
+      // conserva el estado para no perder información.
+      paid: copyAmounts ? category.paid : false,
+      date: copyAmounts ? category.date : todayISO(),
     })),
     updatedAt: new Date().toISOString(),
   }

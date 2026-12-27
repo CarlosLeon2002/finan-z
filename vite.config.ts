@@ -13,8 +13,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png'],
       manifest: {
-        name: 'Finan-Z',
-        short_name: 'Finan-Z',
+        name: 'Financ-ING',
+        short_name: 'Financ-ING',
         description:
           'Organiza tu ingreso, reparte tus gastos y avanza hacia tus metas. Tus datos se quedan en tu dispositivo.',
         lang: 'es-419',

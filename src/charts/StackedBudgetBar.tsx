@@ -2,8 +2,9 @@ import { useMemo } from 'react'
 import type { ChartOptions, ScriptableContext } from 'chart.js'
 import { Bar } from 'react-chartjs-2'
 import { cn } from '../lib/cn'
-import { CHART_FONT, chartGradient, useChartPalette } from './chartTheme'
+import { chartGradient, useChartPalette } from './chartTheme'
 import { createExternalTooltip } from './chartTooltip'
+import { ChartLegend } from './ChartLegend'
 import './register'
 
 export interface StackSegment {
@@ -133,20 +134,7 @@ export function StackedBudgetBar({
       },
     },
     plugins: {
-      legend: {
-        display: true,
-        position: 'bottom',
-        align: 'start',
-        labels: {
-          color: palette.text,
-          usePointStyle: true,
-          pointStyle: 'circle',
-          boxWidth: 8,
-          boxHeight: 8,
-          padding: 14,
-          font: { family: CHART_FONT, size: 12 },
-        },
-      },
+      legend: { display: false },
       tooltip: {
         external: createExternalTooltip(palette, (point) =>
           data.order[point.datasetIndex]?.color ?? palette.primary,
@@ -162,12 +150,18 @@ export function StackedBudgetBar({
   }
 
   return (
-    <div
-      role="img"
-      aria-label={ariaSummary}
-      className={cn('relative h-full min-h-32 w-full', className)}
-    >
-      <Bar data={data} options={options} />
+    <div className={cn('flex h-full min-h-32 w-full flex-col', className)}>
+      <div role="img" aria-label={ariaSummary} className="relative min-h-0 flex-1">
+        <Bar data={data} options={options} />
+      </div>
+      <ChartLegend
+        className="mt-2"
+        items={segments.filter((segment) => segment.amount > 0)}
+        selectedId={selectedId}
+        onSelect={onSelect}
+        formatAmount={formatAmount}
+        formatShare={formatShare}
+      />
     </div>
   )
 }

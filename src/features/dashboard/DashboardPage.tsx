@@ -221,6 +221,7 @@ export function DashboardPage() {
                 centerLabel: t('partition.chartCenter'),
                 gaugeOf: t('partition.gaugeOf'),
                 availableLabel: t('partition.stackedAvailable'),
+                otherLabel: t('partition.chartOther'),
               }}
               ariaSummary={slices
                 .map((slice) => `${slice.label} ${formatMoney(slice.amount)}`)

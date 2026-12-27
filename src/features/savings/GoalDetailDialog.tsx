@@ -17,7 +17,7 @@ import { AnimatedNumber } from '../../components/ui/AnimatedNumber'
 import { Button } from '../../components/ui/Button'
 import { AffixedInput, Field, Input } from '../../components/ui/Field'
 import { Badge, ProgressBar } from '../../components/ui/Feedback'
-import { CheckIcon, PlusIcon, TrashIcon } from '../../components/ui/Icon'
+import { CheckIcon, LockIcon, PlusIcon, TrashIcon } from '../../components/ui/Icon'
 import { SmartAlerts } from '../../components/finance/SmartAlerts'
 import { Modal } from '../../components/ui/Modal'
 import { describePerPeriod } from './periodText'
@@ -404,6 +404,11 @@ export function GoalDetailDialog({ open, goal, onClose, onRemove }: GoalDetailDi
             remaining={math.remaining}
             onAdd={handleAdd}
           />
+
+          <p className="flex items-start gap-2 rounded-xl bg-surface-2 px-3 py-2.5 text-xs leading-relaxed text-muted">
+            <LockIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary-strong" />
+            {t('savings.budgetSyncHint')}
+          </p>
         </div>
       </div>
     </Modal>

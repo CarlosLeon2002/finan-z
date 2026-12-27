@@ -5,7 +5,7 @@
  */
 export const es419 = {
   common: {
-    appName: 'Finan-Z',
+    appName: 'Financ-ING',
     tagline: 'Tu dinero, en tus manos',
     save: 'Guardar',
     cancel: 'Cancelar',
@@ -40,7 +40,7 @@ export const es419 = {
   },
 
   dashboard: {
-    greetingFirst: 'Bienvenido a Finan-Z 👋',
+    greetingFirst: 'Bienvenido a Financ-ING 👋',
     greetingMorning: 'Buenos días ☀️',
     greetingAfternoon: 'Buenas tardes 🌤️',
     greetingEvening: 'Buenas noches 🌙',
@@ -139,6 +139,34 @@ export const es419 = {
     stackedShare: '{share} del ingreso',
     editCategory: 'Editar categoría',
     presetOf: 'Categoría base',
+    entryDate: 'Fecha del gasto',
+    status: 'Estado del pago',
+    paid: 'Pagado',
+    pending: 'Pendiente',
+    markPaid: 'Marcar como pagado',
+    markPending: 'Marcar como pendiente',
+    filterCategory: 'Categoría',
+    filterStatus: 'Estado',
+    allCategories: 'Todas',
+    allStatuses: 'Todos',
+    sortBy: 'Ordenar por',
+    sortDateDesc: 'Fecha: más reciente',
+    sortDateAsc: 'Fecha: más antigua',
+    sortNameAsc: 'Nombre: A–Z',
+    sortNameDesc: 'Nombre: Z–A',
+    sortAmountDesc: 'Monto: mayor a menor',
+    sortAmountAsc: 'Monto: menor a mayor',
+    filtersTitle: 'Filtros y orden',
+    clearFilters: 'Limpiar filtros',
+    filteredEmpty: 'Ningún gasto coincide con los filtros.',
+    linkedSavings: 'Ahorros vinculados',
+    linkedSavingsHint:
+      'Cada aporte a una meta aparece aquí como movimiento bloqueado. Se edita solo desde Ahorrar.',
+    linkedSavingsTotal: 'Aportado este periodo',
+    linkedBadge: 'Desde Ahorrar',
+    lockedEntry: 'Movimiento bloqueado',
+    chartOther: 'Otros',
+    chartScrollHint: 'Desplázate para ver todas las categorías',
   },
 
   savings: {
@@ -222,6 +250,8 @@ export const es419 = {
     completedClose: '¡Genial!',
     quickSuggested: 'Aporte sugerido',
     completeGoal: 'Completar meta',
+    budgetSyncHint:
+      'Cada aporte aparece como movimiento bloqueado en el presupuesto del mes. Se edita solo desde aquí.',
   },
 
   objectives: {
@@ -370,7 +400,7 @@ export const es419 = {
     tipsBullet2: 'Ideas y frases con su fuente.',
     storageTitle: 'Tus datos son solo tuyos',
     storageBody:
-      'Finan-Z no pide cuentas ni guarda nada en internet. Tu información vive en este dispositivo.',
+      'Financ-ING no pide cuentas ni guarda nada en internet. Tu información vive en este dispositivo.',
     storageWarning:
       'Si borras los datos de este navegador o restableces el equipo, tus datos se pierden. Descarga una copia desde Ajustes y guárdala en un lugar seguro.',
     storageBullet1: 'Una copia .txt que puedes guardar donde quieras.',
@@ -460,10 +490,10 @@ export const es419 = {
     exportAction: 'Descargar copia .txt',
     exportWorking: 'Preparando tu copia…',
     exportError: 'No pudimos crear la copia en este navegador. Inténtalo de nuevo.',
-    exportFormat: 'Copia de Finan-Z',
+    exportFormat: 'Copia de Financ-ING',
     importTitle: 'Restaurar desde una copia .txt',
     importHint:
-      'Elige una copia creada por Finan-Z. Antes de reemplazar nada, revisamos que esté completa y sea compatible.',
+      'Elige una copia creada por Financ-ING. Antes de reemplazar nada, revisamos que esté completa y sea compatible.',
     importAction: 'Elegir archivo',
     importReading: 'Revisando la copia…',
     importPreviewTitle: 'Así quedará tu información',
@@ -481,15 +511,15 @@ export const es419 = {
     importSuccess: 'Listo. Restauramos {categories} categorías, {goals} metas y {months} meses.',
     importErrorTitle: 'No pudimos restaurar la copia',
     importTryAgain: 'Elegir otro archivo',
-    importErrorEmpty: 'El archivo está vacío. Elige una copia de Finan-Z.',
+    importErrorEmpty: 'El archivo está vacío. Elige una copia de Financ-ING.',
     importErrorTooLarge: 'El archivo es demasiado grande (máximo 8 MB).',
-    importErrorNotBackup: 'Este archivo no parece una copia de Finan-Z.',
-    importErrorUnsupported: 'Esta copia es de otra versión de Finan-Z y no se puede restaurar aquí.',
+    importErrorNotBackup: 'Este archivo no parece una copia de Financ-ING.',
+    importErrorUnsupported: 'Esta copia es de otra versión de Financ-ING y no se puede restaurar aquí.',
     importErrorChecksum:
       'La copia está incompleta o cambió después de descargarla. Genera una nueva e inténtalo otra vez.',
     importErrorCorrupt: 'No pudimos leer la copia completa. Descárgala de nuevo.',
     importErrorSchema:
-      'Algunos datos de la copia no son válidos. Genera una copia nueva desde Finan-Z.',
+      'Algunos datos de la copia no son válidos. Genera una copia nueva desde Financ-ING.',
     importErrorRead: 'No pudimos leer el archivo. Inténtalo de nuevo.',
     onboardingTitle: 'Introducción',
     onboardingHint: 'Vuelve a ver la introducción y el aviso sobre dónde se guardan tus datos.',
@@ -538,7 +568,7 @@ export const es419 = {
   },
 
   exportDoc: {
-    title: 'TU COPIA DE FINAN-Z',
+    title: 'TU COPIA DE FINANC-ING',
     generated: 'Generado',
     language: 'Idioma',
     currency: 'Moneda',
@@ -566,7 +596,7 @@ export const es419 = {
     goalDeadline: 'Fecha límite',
     goalProgress: 'Progreso',
     backupNote:
-      'Guarda este archivo en un lugar seguro. Desde Finan-Z puedes restaurar todos tus datos con él.',
+      'Guarda este archivo en un lugar seguro. Desde Financ-ING puedes restaurar todos tus datos con él.',
     footer: 'Creado en tu dispositivo. Nunca se envió a internet.',
   },
 }

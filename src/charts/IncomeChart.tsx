@@ -6,6 +6,7 @@ export type { RankRow } from './CategoryRanking'
 import { AllocationGauge } from './AllocationGauge'
 import { CategoryRanking, type RankRow } from './CategoryRanking'
 import { StackedBudgetBar } from './StackedBudgetBar'
+import { groupSlices } from './groupSlices'
 
 /** Etiquetas cortas que comparten las variantes de la gráfica principal. */
 export interface IncomeChartLabels {
@@ -14,6 +15,8 @@ export interface IncomeChartLabels {
   /** Descripción del anillo en el medidor. */
   gaugeOf: string
   availableLabel: string
+  /** Nombre del grupo que resume las categorías pequeñas. */
+  otherLabel: string
 }
 
 interface IncomeChartProps {
@@ -60,8 +63,12 @@ export function IncomeChart({
     formatPercent(assigned > 0 ? amount / assigned : 0)
   const shareOfIncome = (amount: number) => formatPercent(income > 0 ? amount / income : 0)
 
+  // Con muchas categorías, las más pequeñas se resumen en “Otros” para que la
+  // gráfica conserve espacio, contraste y etiquetas legibles.
+  const grouped = groupSlices(slices, style === 'ranking' ? 12 : 8, labels.otherLabel)
+
   if (style === 'ranking') {
-    const rows: RankRow[] = slices.map((slice) => ({
+    const rows: RankRow[] = grouped.map((slice) => ({
       id: slice.id,
       label: slice.label,
       emoji: '•',
@@ -99,7 +106,7 @@ export function IncomeChart({
   if (style === 'stacked') {
     return (
       <StackedBudgetBar
-        segments={slices}
+        segments={grouped}
         available={available}
         income={income}
         emptyLabel={labels.emptyLabel}
@@ -116,7 +123,7 @@ export function IncomeChart({
 
   return (
     <AllocationDoughnut
-      slices={slices}
+      slices={grouped}
       total={assigned}
       centerValue={centerValue}
       centerLabel={labels.centerLabel}

@@ -276,3 +276,11 @@ export const HeartIcon = (props: IconProps) => (
     <path d="M20.8 5.8a5.5 5.5 0 0 0-7.8 0L12 6.8l-1-1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-7.4a5.5 5.5 0 0 0 0-7.8Z" />
   </Svg>
 )
+
+export const LockIcon = (props: IconProps) => (
+  <Svg {...props}>
+    <rect x="4.5" y="10" width="15" height="10.5" rx="2.5" />
+    <path d="M8 10V7.5a4 4 0 0 1 8 0V10" />
+    <path d="M12 14v2.5" />
+  </Svg>
+)

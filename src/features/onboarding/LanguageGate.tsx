@@ -25,7 +25,7 @@ export function LanguageGate() {
         <div className="mb-8 text-center">
           <BrandMark className="mx-auto h-16 w-16 drop-shadow-[0_10px_24px_rgba(15,122,85,0.28)]" />
           <h1 className="mt-4 text-2xl font-semibold tracking-tight text-text">
-            <span className="text-gradient">Finan-Z</span>
+            <span className="text-gradient">Financ-ING</span>
           </h1>
           <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted">
             Organiza tu ingreso, reparte tus gastos y avanza hacia tus metas. Un consejo nuevo

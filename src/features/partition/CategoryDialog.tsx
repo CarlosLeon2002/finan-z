@@ -190,6 +190,42 @@ export function CategoryDialog({ open, category, onClose, onSave, onRemove }: Ca
             placeholder="0"
           />
         </Field>
+
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field label={t('partition.entryDate')} htmlFor="category-date">
+            <Input
+              id="category-date"
+              type="date"
+              value={draft.date}
+              onChange={(event) =>
+                setDraft((previous) => ({ ...previous, date: event.target.value }))
+              }
+            />
+          </Field>
+
+          <Field label={t('partition.status')} htmlFor="category-paid">
+            <label
+              htmlFor="category-paid"
+              className={cn(
+                'flex h-11 cursor-pointer items-center justify-between gap-3 rounded-xl border px-3.5 text-sm transition-colors',
+                draft.paid
+                  ? 'border-success/40 bg-success-soft text-on-success-soft'
+                  : 'border-border bg-surface-2 text-text',
+              )}
+            >
+              <span>{draft.paid ? t('partition.paid') : t('partition.pending')}</span>
+              <input
+                id="category-paid"
+                type="checkbox"
+                checked={draft.paid}
+                onChange={(event) =>
+                  setDraft((previous) => ({ ...previous, paid: event.target.checked }))
+                }
+                className="h-4 w-4 accent-[var(--color-success)]"
+              />
+            </label>
+          </Field>
+        </div>
       </div>
     </Modal>
   )

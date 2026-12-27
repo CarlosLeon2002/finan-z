@@ -1,4 +1,9 @@
-import type { CategoryPreset, ExpenseCategory, IncomeProfile } from '../types'
+import type {
+  CategoryPreset,
+  ExpenseCategory,
+  IncomeProfile,
+  SavingsGoal,
+} from '../types'
 import { createId } from '../lib/id'
 import { todayISO } from '../lib/dates'
 
@@ -54,7 +59,9 @@ export const DEFAULT_CATEGORY_PRESETS: CategoryPreset[] = [
 export function createCategory(
   preset: CategoryPreset,
   amount = 0,
-  overrides: Partial<Pick<ExpenseCategory, 'label' | 'emoji' | 'color'>> = {},
+  overrides: Partial<
+    Pick<ExpenseCategory, 'label' | 'emoji' | 'color' | 'paid' | 'date'>
+  > = {},
 ): ExpenseCategory {
   const meta = PRESET_META[preset]
   return {
@@ -64,7 +71,52 @@ export function createCategory(
     emoji: overrides.emoji ?? meta.emoji,
     color: overrides.color ?? meta.color,
     amount,
+    paid: overrides.paid ?? false,
+    date: overrides.date ?? todayISO(),
   }
+}
+
+/** Entrada de ahorro ya depositada, mostrada como fila bloqueada en el presupuesto. */
+export interface LinkedSavingsEntry {
+  /** Identificador único y estable para listas y filtros. */
+  id: string
+  goalId: string
+  contributionId: string
+  label: string
+  emoji: string
+  color: string
+  amount: number
+  date: string
+}
+
+/**
+ * Convierte los aportes de las metas en entradas de solo lectura para el
+ * presupuesto. En modo variable se limita al mes indicado; en modo fijo se
+ * muestran todos los aportes registrados.
+ */
+export function collectSavingsEntries(
+  goals: SavingsGoal[],
+  monthKey: string | null,
+): LinkedSavingsEntry[] {
+  const entries: LinkedSavingsEntry[] = []
+
+  for (const goal of goals) {
+    for (const contribution of goal.contributions) {
+      if (monthKey && contribution.date.slice(0, 7) !== monthKey) continue
+      entries.push({
+        id: `savings:${goal.id}:${contribution.id}`,
+        goalId: goal.id,
+        contributionId: contribution.id,
+        label: goal.title,
+        emoji: '🏦',
+        color: PRESET_META.savings.color,
+        amount: contribution.amount,
+        date: contribution.date,
+      })
+    }
+  }
+
+  return entries.sort((a, b) => (a.date < b.date ? 1 : -1))
 }
 
 export function createDefaultIncome(): IncomeProfile {

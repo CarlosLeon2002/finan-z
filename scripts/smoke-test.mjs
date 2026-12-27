@@ -2,10 +2,11 @@
 // node scripts/smoke-test.mjs [url]
 import fs from 'node:fs'
 import path from 'node:path'
+import { createHash } from 'node:crypto'
 import puppeteer from 'puppeteer'
 
 const BASE = process.argv[2] ?? 'http://localhost:4173/'
-const DOWNLOAD_DIR = '/tmp/opencode/finan-z-smoke-downloads'
+const DOWNLOAD_DIR = '/tmp/opencode/financ-ing-smoke-downloads'
 const results = []
 const log = (name, ok, extra = '') => {
   results.push({ name, ok })
@@ -61,7 +62,7 @@ try {
   await page.goto(BASE, { waitUntil: 'networkidle0' })
   await page.waitForSelector('button', { timeout: 5000 })
   const gateText = await page.evaluate(() => document.body.innerText)
-  log('primera visita: selector de idioma visible', /Finan-Z/i.test(gateText))
+  log('primera visita: selector de idioma visible', /Financ-ING/i.test(gateText))
   log('primera visita: aviso de privacidad', /sin nube|no cloud/i.test(gateText))
 
   log('idioma: entrar con "Comenzar"', await clickButton(page, /Comenzar|Get started/))
@@ -76,7 +77,7 @@ try {
   log('onboarding: saltar en el primer paso', await clickButton(page, /^Saltar$|^Skip$/))
   await sleep(400)
   const homeText = await page.evaluate(() => document.body.innerText)
-  log('panel: saludo de primera visita', /Bienvenido a Finan-Z|Welcome to Finan-Z/i.test(homeText))
+  log('panel: saludo de primera visita', /Bienvenido a Financ-ING|Welcome to Financ-ING/i.test(homeText))
   log('panel: no dice "de nuevo"', !/de nuevo|again/i.test(homeText))
 
   const onboardingDone = await page.evaluate(() => {
@@ -191,9 +192,9 @@ try {
   )
   const downloaded = await waitForDownload(before)
   const backup = fs.readFileSync(downloaded, 'utf8')
-  log('copia: cabecera firmada', backup.includes('# FINAN-Z:BACKUP:1'))
+  log('copia: cabecera firmada', backup.includes('# FINANC-ING:BACKUP:1'))
   log('copia: checksum SHA-256', /# CHECKSUM:sha256:[0-9a-f]{64}/.test(backup))
-  log('copia: reporte legible', backup.includes('Finan-Z'))
+  log('copia: reporte legible', backup.includes('Financ-ING'))
 
   const fileInput = await page.$('input[type="file"]')
   log('ajustes: campo de importación presente', Boolean(fileInput))
@@ -229,6 +230,32 @@ try {
     restored?.budgets === 2 && restored?.income === 15000,
     `budgets=${restored?.budgets}, income=${restored?.income}`,
   )
+
+  // Compatibilidad: una copia de v1.2 usa otra cabecera y otro identificador
+  // de formato. Debe seguir validándose y previsualizándose.
+  const beginMarker = '# PAYLOAD-BEGIN\n'
+  const payloadStart = backup.indexOf(beginMarker) + beginMarker.length
+  const payloadEnd = backup.indexOf('\n# PAYLOAD-END', payloadStart)
+  const originalPayload = backup.slice(payloadStart, payloadEnd)
+  const legacyPayload = originalPayload.replace(
+    '"format": "financ-ing/backup"',
+    '"format": "finan-z/backup"',
+  )
+  const legacyChecksum = createHash('sha256').update(legacyPayload, 'utf8').digest('hex')
+  const legacyText = `${backup.slice(0, payloadStart)}${legacyPayload}${backup.slice(payloadEnd)}`
+    .replace(/# CHECKSUM:sha256:[0-9a-f]{64}/, `# CHECKSUM:sha256:${legacyChecksum}`)
+    .replace('# FINANC-ING:BACKUP:1', '# FINAN-Z:BACKUP:1')
+  const legacy = path.join(DOWNLOAD_DIR, 'legacy.txt')
+  fs.writeFileSync(legacy, legacyText)
+  const legacyInput = await page.$('input[type="file"]')
+  await legacyInput.uploadFile(legacy)
+  await page.waitForFunction(
+    () => /Así quedará tu información|what your data will look like/i.test(document.body.innerText),
+    { timeout: 5000 },
+  )
+  log('importación: acepta copias de la versión anterior', true)
+  await clickButton(page, /^Cancelar$|^Cancel$/)
+  await sleep(250)
 
   const tampered = path.join(DOWNLOAD_DIR, 'tampered.txt')
   fs.writeFileSync(tampered, backup.replace('\n# PAYLOAD-END', ' \n# PAYLOAD-END'))

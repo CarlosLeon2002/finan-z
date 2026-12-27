@@ -2,7 +2,7 @@ import type { Dict } from './types'
 
 export const enUS: Dict = {
   common: {
-    appName: 'Finan-Z',
+    appName: 'Financ-ING',
     tagline: 'Your money, in your hands',
     save: 'Save',
     cancel: 'Cancel',
@@ -37,7 +37,7 @@ export const enUS: Dict = {
   },
 
   dashboard: {
-    greetingFirst: 'Welcome to Finan-Z 👋',
+    greetingFirst: 'Welcome to Financ-ING 👋',
     greetingMorning: 'Good morning ☀️',
     greetingAfternoon: 'Good afternoon 🌤️',
     greetingEvening: 'Good evening 🌙',
@@ -136,6 +136,34 @@ export const enUS: Dict = {
     stackedShare: '{share} of your income',
     editCategory: 'Edit category',
     presetOf: 'Base category',
+    entryDate: 'Expense date',
+    status: 'Payment status',
+    paid: 'Paid',
+    pending: 'Pending',
+    markPaid: 'Mark as paid',
+    markPending: 'Mark as pending',
+    filterCategory: 'Category',
+    filterStatus: 'Status',
+    allCategories: 'All',
+    allStatuses: 'All',
+    sortBy: 'Sort by',
+    sortDateDesc: 'Date: newest first',
+    sortDateAsc: 'Date: oldest first',
+    sortNameAsc: 'Name: A–Z',
+    sortNameDesc: 'Name: Z–A',
+    sortAmountDesc: 'Amount: high to low',
+    sortAmountAsc: 'Amount: low to high',
+    filtersTitle: 'Filters and sorting',
+    clearFilters: 'Clear filters',
+    filteredEmpty: 'No expense matches the filters.',
+    linkedSavings: 'Linked savings',
+    linkedSavingsHint:
+      'Every goal deposit appears here as a locked movement. Edit it only from Save.',
+    linkedSavingsTotal: 'Contributed this period',
+    linkedBadge: 'From Save',
+    lockedEntry: 'Locked movement',
+    chartOther: 'Other',
+    chartScrollHint: 'Scroll to see every category',
   },
 
   savings: {
@@ -219,6 +247,8 @@ export const enUS: Dict = {
     completedClose: 'Awesome',
     quickSuggested: 'Suggested contribution',
     completeGoal: 'Complete goal',
+    budgetSyncHint:
+      'Every deposit appears as a locked movement in that month’s budget. Edit it only from here.',
   },
 
   objectives: {
@@ -367,7 +397,7 @@ export const enUS: Dict = {
     tipsBullet2: 'Ideas and quotes with their source.',
     storageTitle: 'Your data is only yours',
     storageBody:
-      'Finan-Z has no accounts and stores nothing online. Your information lives on this device.',
+      'Financ-ING has no accounts and stores nothing online. Your information lives on this device.',
     storageWarning:
       'If you clear this browser’s data or reset your device, your information will be lost. Download a copy from Settings and keep it somewhere safe.',
     storageBullet1: 'A .txt copy you can keep wherever you like.',
@@ -455,10 +485,10 @@ export const enUS: Dict = {
     exportAction: 'Download .txt copy',
     exportWorking: 'Preparing your copy…',
     exportError: 'We couldn’t create the copy in this browser. Please try again.',
-    exportFormat: 'A Finan-Z copy',
+    exportFormat: 'A Financ-ING copy',
     importTitle: 'Restore from a .txt copy',
     importHint:
-      'Choose a copy created by Finan-Z. Before replacing anything, we check that it is complete and compatible.',
+      'Choose a copy created by Financ-ING. Before replacing anything, we check that it is complete and compatible.',
     importAction: 'Choose file',
     importReading: 'Checking the copy…',
     importPreviewTitle: 'This is what your data will look like',
@@ -476,14 +506,14 @@ export const enUS: Dict = {
     importSuccess: 'All set. We restored {categories} categories, {goals} goals and {months} months.',
     importErrorTitle: 'We couldn’t restore the copy',
     importTryAgain: 'Choose another file',
-    importErrorEmpty: 'The file is empty. Choose a Finan-Z copy.',
+    importErrorEmpty: 'The file is empty. Choose a Financ-ING copy.',
     importErrorTooLarge: 'The file is too large (8 MB maximum).',
-    importErrorNotBackup: 'This file doesn’t look like a Finan-Z copy.',
-    importErrorUnsupported: 'This copy is from another version of Finan-Z and can’t be restored here.',
+    importErrorNotBackup: 'This file doesn’t look like a Financ-ING copy.',
+    importErrorUnsupported: 'This copy is from another version of Financ-ING and can’t be restored here.',
     importErrorChecksum:
       'The copy is incomplete or changed after download. Create a new one and try again.',
     importErrorCorrupt: 'We couldn’t read the whole copy. Download it again.',
-    importErrorSchema: 'Some data in the copy isn’t valid. Create a new copy from Finan-Z.',
+    importErrorSchema: 'Some data in the copy isn’t valid. Create a new copy from Financ-ING.',
     importErrorRead: 'We couldn’t read the file. Please try again.',
     onboardingTitle: 'Introduction',
     onboardingHint: 'Watch the introduction and the notice about where your data is stored again.',
@@ -532,7 +562,7 @@ export const enUS: Dict = {
   },
 
   exportDoc: {
-    title: 'YOUR FINAN-Z COPY',
+    title: 'YOUR FINANC-ING COPY',
     generated: 'Generated',
     language: 'Language',
     currency: 'Currency',
@@ -560,7 +590,7 @@ export const enUS: Dict = {
     goalDeadline: 'Deadline',
     goalProgress: 'Progress',
     backupNote:
-      'Keep this file somewhere safe. Finan-Z can restore all your data from it.',
+      'Keep this file somewhere safe. Financ-ING can restore all your data from it.',
     footer: 'Created on your device. It was never sent to the internet.',
   },
 }

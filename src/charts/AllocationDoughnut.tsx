@@ -3,6 +3,7 @@ import { Doughnut } from 'react-chartjs-2'
 import { cn } from '../lib/cn'
 import { chartGradient, useChartPalette } from './chartTheme'
 import { createExternalTooltip } from './chartTooltip'
+import { ChartLegend } from './ChartLegend'
 import './register'
 
 export interface DoughnutSlice {
@@ -118,33 +119,40 @@ export function AllocationDoughnut({
   }
 
   return (
-    <div
-      role="img"
-      aria-label={ariaSummary}
-      className={cn('relative mx-auto h-full min-h-48 w-full', className)}
-    >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(circle at 50% 50%, color-mix(in oklab, var(--color-primary) 12%, transparent), transparent 62%)',
-        }}
-      />
-      <Doughnut data={data} options={options} />
-      <div className="pointer-events-none absolute inset-0 grid place-items-center">
-        <div className="max-w-[58%] text-center">
-          <p
-            key={centerValue}
-            className="figure animate-pop text-[22px] font-semibold leading-none tracking-tight text-primary-strong sm:text-2xl"
-          >
-            {centerValue}
-          </p>
-          <p className="mt-1.5 text-[11px] font-medium uppercase tracking-[0.08em] text-muted">
-            {centerLabel}
-          </p>
+    <div className={cn('flex h-full min-h-48 w-full flex-col', className)}>
+      <div role="img" aria-label={ariaSummary} className="relative min-h-0 flex-1">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(circle at 50% 50%, color-mix(in oklab, var(--color-primary) 12%, transparent), transparent 62%)',
+          }}
+        />
+        <Doughnut data={data} options={options} />
+        <div className="pointer-events-none absolute inset-0 grid place-items-center">
+          <div className="max-w-[58%] text-center">
+            <p
+              key={centerValue}
+              className="figure animate-pop text-[22px] font-semibold leading-none tracking-tight text-primary-strong sm:text-2xl"
+            >
+              {centerValue}
+            </p>
+            <p className="mt-1.5 text-[11px] font-medium uppercase tracking-[0.08em] text-muted">
+              {centerLabel}
+            </p>
+          </div>
         </div>
       </div>
+
+      <ChartLegend
+        className="mt-2"
+        items={slices}
+        selectedId={selectedId}
+        onSelect={onSelect}
+        formatAmount={formatAmount}
+        formatShare={formatShare}
+      />
     </div>
   )
 }
