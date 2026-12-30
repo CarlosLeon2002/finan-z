@@ -111,6 +111,8 @@ html[data-theme='dark'] {
     -webkit-tap-highlight-color: transparent;
     scroll-behavior: smooth;
     text-size-adjust: 100%;
+    /* App nativa en Android: sin rebote ni refresco por arrastre del documento. */
+    overscroll-behavior: none;
   }
 
   body {
@@ -120,6 +122,26 @@ html[data-theme='dark'] {
     font-synthesis-weight: none;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
+    /* Ningún adorno (sombra, tooltip, chip) puede crear scroll horizontal.
+       `clip` —a diferencia de `hidden`— no rompe el header `sticky`. */
+    overflow-x: clip;
+    overscroll-behavior-y: none;
+  }
+
+  /* Sin zoom automático al tocar: el doble-tap no debe acercar la vista. */
+  button,
+  a,
+  [role='button'] {
+    touch-action: manipulation;
+  }
+
+  /* Red de seguridad Android-first: todo campo editable a 16 px mínimo
+     (iOS/Android amplían si es menor). Los controles de la app ya lo
+     cumplen vía `text-base`; esto cubre cualquier input suelto. */
+  input:not([type='checkbox']):not([type='radio']):not([type='file']),
+  select,
+  textarea {
+    font-size: 16px;
   }
 
   /* Los títulos heredan la tipografía con carácter. */
@@ -196,7 +218,8 @@ html[data-theme='dark'] {
     --chart-tooltip-bg: color-mix(in oklab, var(--color-surface) 90%, transparent);
     position: fixed;
     z-index: 70;
-    max-width: 15rem;
+    /* Nunca más ancho que el viewport menos 10 px por lado (360 px seguros). */
+    max-width: min(15rem, calc(100vw - 1.25rem));
     min-width: 7rem;
     padding: 0.55rem 0.75rem;
     border: 1px solid color-mix(in oklab, var(--color-border) 90%, transparent);
@@ -252,10 +275,11 @@ html[data-theme='dark'] {
 
   .chart-tooltip__title {
     margin: 0;
-    font-size: 0.64rem;
+    font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
+    overflow-wrap: anywhere;
     color: var(--color-muted);
   }
 
@@ -276,7 +300,8 @@ html[data-theme='dark'] {
 
   .chart-tooltip__value {
     font-family: var(--font-figures);
-    font-size: 0.82rem;
+    font-size: 0.9rem;
+    white-space: nowrap;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.01em;

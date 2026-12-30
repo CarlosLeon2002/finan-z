@@ -9,6 +9,7 @@ import { buildSmartAlerts } from '../../domain/insights'
 import { computeGoal } from '../../domain/savings'
 import { computeTotals } from '../../domain/partition'
 import { findObjective } from '../../domain/objectives'
+import { formatSecondaryValue } from '../../domain/secondaryCurrencies'
 import type { TranslationKey } from '../../i18n/types'
 import { cn } from '../../lib/cn'
 import { AnimatedNumber } from '../../components/ui/AnimatedNumber'
@@ -43,7 +44,7 @@ interface StatCardProps {
 
 function StatCard({ label, value, format, hint, tone, spark }: StatCardProps) {
   return (
-    <div className="min-w-0 py-4 sm:px-5 sm:py-5 sm:first:pl-0 sm:last:pr-0">
+    <div className="min-w-0 py-4">
       <p className="text-sm text-muted">{label}</p>
       <p className="mt-1">
         <AnimatedNumber
@@ -97,8 +98,24 @@ export function DashboardPage() {
     ? alerts.filter((alert) => alert.scope === 'goal')
     : alerts
 
+  // Equivalencias secundarias discretas bajo el ingreso principal.
+  const secondaryHint =
+    state.settings.showSecondaryCurrencies &&
+    state.settings.secondaryCurrencies.length > 0
+      ? state.settings.secondaryCurrencies
+          .map((item) =>
+            formatSecondaryValue(
+              view.income,
+              item,
+              locale,
+              state.settings.secondaryRounding,
+            ),
+          )
+          .join(' · ')
+      : undefined
+
   return (
-    <div className="animate-fade-up space-y-8 md:space-y-10">
+    <div className="animate-fade-up space-y-8">
       {/* Encabezado editorial: saludo en texto, sin banner degradado. */}
       <section className="pt-2">
         <h1 className="text-balance text-[26px] font-semibold leading-tight tracking-tight text-text sm:text-4xl">
@@ -141,11 +158,12 @@ export function DashboardPage() {
           </Button>
         </Card>
       ) : (
-        <section className="grid divide-y divide-border border-y border-border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        <section className="grid divide-y divide-border border-y border-border">
           <StatCard
             label={t('dashboard.incomeTitle')}
             value={view.income}
             format={formatMoney}
+            hint={secondaryHint}
           />
           <StatCard
             label={t('dashboard.assignedTitle')}
@@ -179,8 +197,8 @@ export function DashboardPage() {
         </section>
       ) : null}
 
-      <section className="grid gap-4 md:grid-cols-3">
-        <Card className="p-5 md:col-span-2">
+      <section className="grid gap-4">
+        <Card className="p-5">
           <SectionHeader
             title={t('partition.title')}
             description={t('partition.subtitle')}
@@ -190,7 +208,9 @@ export function DashboardPage() {
               </Button>
             }
           />
-          <div className="h-56 sm:h-64 md:h-72">
+          {/* Alto mínimo como en Partición: gráfica + leyenda caben sin
+              desbordar sobre el gasto mayor (antes `h-60` fijo lo cortaba). */}
+          <div className="min-h-72 min-[420px]:min-h-80">
             <IncomeChart
               style={state.settings.chartStyle}
               slices={slices}
@@ -214,13 +234,19 @@ export function DashboardPage() {
             />
           </div>
           {hasTopExpense ? (
-            <p className="mt-3 text-sm text-muted">
-              {t('dashboard.topExpense')}:{' '}
-              <span className="font-medium text-text">
+            // Pastilla compacta: etiqueta truncada y monto fijo a la derecha;
+            // un gasto enorme con nombre largo nunca rompe la tarjeta.
+            <div className="mt-3 flex min-w-0 items-center gap-2 rounded-full bg-surface-2 px-3 py-2 text-sm">
+              <span className="shrink-0 text-xs font-medium text-muted">
+                {t('dashboard.topExpense')}
+              </span>
+              <span className="min-w-0 flex-1 truncate font-medium text-text">
                 {topExpense.emoji} {topExpense.label || t(`presets.${topExpense.preset}.label`)}
-              </span>{' '}
-              · {formatMoney(topExpense.amount)}
-            </p>
+              </span>
+              <span className="figure shrink-0 font-semibold text-text">
+                {formatMoney(topExpense.amount)}
+              </span>
+            </div>
           ) : null}
         </Card>
 

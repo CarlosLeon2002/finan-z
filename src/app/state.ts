@@ -9,6 +9,8 @@ import type {
   CurrencyCode,
   ExpenseCategory,
   IncomeProfile,
+  SecondaryCurrency,
+  SecondaryRounding,
   Locale,
   SavingsGoal,
   ThemeMode,
@@ -29,6 +31,10 @@ export interface AppStateValue {
   setChartStyle: (style: ChartStyle) => void
   setDailyTipPopup: (enabled: boolean) => void
   setShowTipFab: (visible: boolean) => void
+  setShowSecondaryCurrencies: (visible: boolean) => void
+  setSecondaryRounding: (rounding: SecondaryRounding) => void
+  upsertSecondaryCurrency: (input: Omit<SecondaryCurrency, 'id'> & { id?: string }) => boolean
+  removeSecondaryCurrency: (id: string) => void
   setIncome: (patch: Partial<IncomeProfile>) => void
   upsertCategory: (category: ExpenseCategory) => void
   removeCategory: (id: string) => void

@@ -16,8 +16,8 @@ interface ModalProps {
 
 const SIZE_CLASS = {
   sm: 'sm:max-w-md',
-  md: 'sm:max-w-xl',
-  lg: 'sm:max-w-3xl',
+  md: 'sm:max-w-lg',
+  lg: 'sm:max-w-xl',
 } as const
 
 /**
@@ -65,7 +65,7 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         className={cn(
-          'relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-3xl border border-border bg-surface shadow-2xl animate-pop sm:rounded-3xl',
+          'relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-3xl border border-border bg-surface pb-[env(safe-area-inset-bottom)] shadow-2xl animate-pop sm:rounded-3xl sm:pb-0',
           SIZE_CLASS[size],
         )}
       >
@@ -77,13 +77,13 @@ export function Modal({
           <button
             type="button"
             onClick={onClose}
-            className="-m-1.5 rounded-full p-1.5 text-muted transition hover:bg-surface-2 hover:text-text"
+            className="-mr-2 grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted transition hover:bg-surface-2 hover:text-text"
           >
             <CloseIcon className="h-5 w-5" />
           </button>
         </header>
 
-        <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
+        <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-4">{children}</div>
 
         {footer ? (
           <footer className="border-t border-border bg-surface-2/60 px-5 py-4">{footer}</footer>

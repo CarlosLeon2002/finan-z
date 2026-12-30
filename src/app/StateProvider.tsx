@@ -16,6 +16,11 @@ import type {
   SavingsGoal,
 } from '../types'
 import { createDefaultState } from '../domain/defaults'
+import {
+  isValidRate,
+  MAX_SECONDARY_CURRENCIES,
+  normalizeSecondaryCode,
+} from '../domain/secondaryCurrencies'
 import { createId } from '../lib/id'
 import { clearState, getSavedAt, loadState, saveState, subscribeToStorage } from '../storage/localStore'
 import { AppStateContext, type AppStateValue } from './state'
@@ -84,6 +89,58 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
 
   const setShowTipFab = useCallback<AppStateValue['setShowTipFab']>((showTipFab) => {
     setState((previous) => ({ ...previous, settings: { ...previous.settings, showTipFab } }))
+  }, [])
+
+  const setShowSecondaryCurrencies = useCallback<AppStateValue['setShowSecondaryCurrencies']>(
+    (showSecondaryCurrencies) => {
+      setState((previous) => ({
+        ...previous,
+        settings: { ...previous.settings, showSecondaryCurrencies },
+      }))
+    },
+    [],
+  )
+
+  const setSecondaryRounding = useCallback<AppStateValue['setSecondaryRounding']>(
+    (secondaryRounding) => {
+      setState((previous) => ({
+        ...previous,
+        settings: { ...previous.settings, secondaryRounding },
+      }))
+    },
+    [],
+  )
+
+  const upsertSecondaryCurrency = useCallback<AppStateValue['upsertSecondaryCurrency']>(
+    (input) => {
+      const code = normalizeSecondaryCode(input.code)
+      if (!code || !isValidRate(input.rate)) return false
+      let ok = false
+      setState((previous) => {
+        const list = previous.settings.secondaryCurrencies
+        const editingId =
+          input.id && list.some((item) => item.id === input.id) ? input.id : null
+        if (!editingId && list.length >= MAX_SECONDARY_CURRENCIES) return previous
+        if (list.some((item) => item.id !== editingId && item.code === code)) return previous
+        const next = editingId
+          ? list.map((item) => (item.id === editingId ? { id: editingId, code, rate: input.rate } : item))
+          : [...list, { id: createId(), code, rate: input.rate }]
+        ok = true
+        return { ...previous, settings: { ...previous.settings, secondaryCurrencies: next } }
+      })
+      return ok
+    },
+    [],
+  )
+
+  const removeSecondaryCurrency = useCallback<AppStateValue['removeSecondaryCurrency']>((id) => {
+    setState((previous) => ({
+      ...previous,
+      settings: {
+        ...previous.settings,
+        secondaryCurrencies: previous.settings.secondaryCurrencies.filter((item) => item.id !== id),
+      },
+    }))
   }, [])
 
   const setIncome = useCallback((patch: Partial<IncomeProfile>) => {
@@ -270,6 +327,10 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       setChartStyle,
       setDailyTipPopup,
       setShowTipFab,
+      setShowSecondaryCurrencies,
+      setSecondaryRounding,
+      upsertSecondaryCurrency,
+      removeSecondaryCurrency,
       setIncome,
       upsertCategory,
       removeCategory,
@@ -298,6 +359,10 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       setChartStyle,
       setDailyTipPopup,
       setShowTipFab,
+      setShowSecondaryCurrencies,
+      setSecondaryRounding,
+      upsertSecondaryCurrency,
+      removeSecondaryCurrency,
       setIncome,
       upsertCategory,
       removeCategory,

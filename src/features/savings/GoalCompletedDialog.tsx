@@ -58,7 +58,7 @@ export function GoalCompletedDialog({
   if (!open) return null
 
   return createPortal(
-    <div className="fixed inset-0 z-[60] flex items-end justify-center p-4 sm:items-center">
+    <div className="fixed inset-0 z-[60] flex items-end justify-center px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:items-center sm:pb-4">
       <button
         type="button"
         aria-label={t('common.close')}
@@ -97,7 +97,7 @@ export function GoalCompletedDialog({
             </span>
           </div>
 
-          <p className="mt-4 text-[11px] font-semibold text-success">
+          <p className="mt-4 text-xs font-semibold text-success">
             {t('savings.completedBadge')}
           </p>
           <h2

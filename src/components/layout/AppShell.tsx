@@ -120,25 +120,27 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-dvh">
-      <header className="sticky top-0 z-40 border-b border-border bg-bg">
-        <div className="mx-auto grid w-full max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-3 px-5 py-3 sm:px-8">
+      {/* Android-first: el contenido vive en una columna móvil centrada
+          (también en escritorio); el header respeta el área segura superior. */}
+      <header className="sticky top-0 z-40 border-b border-border bg-bg pt-[env(safe-area-inset-top)]">
+        <div className="mx-auto grid w-full max-w-md grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 py-3">
           <span className="h-9" aria-hidden="true" />
 
           <button
             type="button"
             onClick={() => navigate('home')}
-            className="col-start-2 justify-self-center rounded-2xl px-1 py-1 text-left transition hover:opacity-80"
+            className="col-start-2 min-w-0 max-w-full justify-self-center rounded-2xl px-1 py-1 text-left transition hover:opacity-80"
           >
             <BrandLockup
               subtitle={t('common.tagline')}
-              subtitleClassName="hidden sm:block"
+              subtitleClassName="hidden min-[420px]:block"
             />
           </button>
 
           <button
             type="button"
             onClick={toggleLocale}
-            className="col-start-3 flex h-11 items-center gap-1.5 justify-self-end rounded-xl border border-border bg-surface px-3 text-sm font-medium text-muted transition hover:text-text sm:h-9 sm:px-2.5"
+            className="col-start-3 flex h-11 items-center gap-1.5 justify-self-end rounded-xl border border-border bg-surface px-3 text-sm font-medium text-muted transition hover:text-text"
             title={t('settings.language')}
             aria-label={t('settings.language')}
           >
@@ -148,7 +150,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl px-5 pb-[calc(8.5rem+env(safe-area-inset-bottom))] pt-7 sm:px-8 sm:pb-[calc(7.5rem+env(safe-area-inset-bottom))] md:pt-10">
+      <main className="mx-auto w-full max-w-md px-4 pb-[calc(9.5rem+env(safe-area-inset-bottom))] pt-6">
         {children}
       </main>
 
@@ -173,7 +175,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 onClick={() => navigate(target)}
                 style={style}
                 className={cn(
-                  'group relative flex flex-1 flex-col items-center gap-0.5 rounded-[1.05rem] px-1 pb-1 pt-1.5 text-[10px] font-medium transition-colors duration-200 sm:text-[11px]',
+                  'group relative flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-[1.05rem] px-1 pb-1 pt-1.5 text-xs font-medium transition-colors duration-200',
                   isActive
                     ? 'text-[var(--nav-tint)]'
                     : 'text-muted hover:text-text',
@@ -215,7 +217,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           onClick={() => setTipOpen(true)}
           style={{ bottom: 'calc(6.75rem + env(safe-area-inset-bottom))' }}
           className={cn(
-            'fixed right-4 z-40 grid h-12 w-12 place-items-center rounded-full border border-warning/40 bg-surface text-warning shadow-[0_12px_28px_-12px_rgba(10,14,26,0.5)] transition hover:bg-warning-soft active:scale-95 sm:right-6',
+            'fixed right-4 z-40 grid h-12 w-12 place-items-center rounded-full border border-warning/40 bg-surface text-warning shadow-[0_12px_28px_-12px_rgba(10,14,26,0.5)] transition hover:bg-warning-soft active:scale-95 min-[480px]:right-[calc(50vw-13rem)]',
             fabHidden && 'pointer-events-none translate-y-3 opacity-0',
           )}
         >

@@ -1,5 +1,6 @@
 import type {
   AppState,
+  SecondaryCurrency,
   BudgetMonth,
   CategoryPreset,
   Contribution,
@@ -68,6 +69,7 @@ const OBJECTIVES: readonly ObjectiveKey[] = [
 const FREQUENCIES: readonly PayFrequency[] = ['weekly', 'biweekly', 'monthly', 'custom']
 const THEME_MODES = ['auto', 'light', 'dark'] as const
 const BUDGET_MODES = ['fixed', 'variable'] as const
+const SECONDARY_ROUNDINGS = ['smart', 'units', 'cents', 'exact'] as const
 const LOCALES = ['es-419', 'en-US'] as const
 const HORIZON_UNITS = ['days', 'months', 'years'] as const
 
@@ -76,6 +78,9 @@ const MAX_CATEGORIES = 200
 const MAX_GOALS = 200
 const MAX_CONTRIBUTIONS = 5000
 const MAX_BUDGETS = 240
+const MAX_SECONDARY_CURRENCIES = 12
+const SECONDARY_CODE_RE = /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9 .'-]{1,12}$/
+const MAX_RATE = 1_000_000_000
 const MONTH_RE = /^\d{4}-(0[1-9]|1[0-2])$/
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 const COLOR_RE = /^#[0-9a-f]{6}$/i
@@ -126,6 +131,22 @@ export function isISODateTime(value: unknown): value is string {
   )
 }
 
+/**
+ * Denominación de edición guardada en una entrada (gasto/meta/aporte).
+ * Opcional en respaldos antiguos; si viene, debe ser un código seguro
+ * (principal o etiqueta secundaria). El monto siempre es el canónico.
+ */
+function parseEntryCurrency(
+  value: unknown,
+): { ok: true; currency?: string } | { ok: false } {
+  if (value === undefined) return { ok: true }
+  if (typeof value !== 'string') return { ok: false }
+  const code = value.trim()
+  if (!SECONDARY_CODE_RE.test(code)) return { ok: false }
+  // Normalizado a mayúsculas: «usd» de un respaldo viejo es la misma moneda.
+  return { ok: true, currency: code.toUpperCase() }
+}
+
 function parseCategory(value: unknown): ExpenseCategory | null {
   if (!isRecord(value)) return null
   if (!isText(value.id, 1, 80)) return null
@@ -139,6 +160,8 @@ function parseCategory(value: unknown): ExpenseCategory | null {
   // completan con valores seguros; si vienen, deben ser válidos.
   if (value.paid !== undefined && typeof value.paid !== 'boolean') return null
   if (value.date !== undefined && !isISODate(value.date)) return null
+  const entryCurrency = parseEntryCurrency(value.currency)
+  if (!entryCurrency.ok) return null
 
   return {
     id: value.id,
@@ -147,6 +170,7 @@ function parseCategory(value: unknown): ExpenseCategory | null {
     emoji: value.emoji,
     color: value.color,
     amount: value.amount,
+    ...(entryCurrency.currency ? { currency: entryCurrency.currency } : {}),
     paid: value.paid === true,
     date: isISODate(value.date) ? value.date : todayISO(),
   }
@@ -210,7 +234,14 @@ function parseContribution(value: unknown): Contribution | null {
   if (!isText(value.id, 1, 80)) return null
   if (!isISODate(value.date)) return null
   if (!isAmount(value.amount)) return null
-  return { id: value.id, date: value.date, amount: value.amount }
+  const entryCurrency = parseEntryCurrency(value.currency)
+  if (!entryCurrency.ok) return null
+  return {
+    id: value.id,
+    date: value.date,
+    amount: value.amount,
+    ...(entryCurrency.currency ? { currency: entryCurrency.currency } : {}),
+  }
 }
 
 function parseGoal(value: unknown): SavingsGoal | null {
@@ -223,6 +254,8 @@ function parseGoal(value: unknown): SavingsGoal | null {
   if (!isISODate(value.startDate)) return null
   if (!isText(value.methodId, 1, 80)) return null
   if (!isISODateTime(value.createdAt)) return null
+  const entryCurrency = parseEntryCurrency(value.currency)
+  if (!entryCurrency.ok) return null
 
   const horizon = parseHorizon(value.horizon)
   if (!horizon) return null
@@ -245,6 +278,7 @@ function parseGoal(value: unknown): SavingsGoal | null {
     title: value.title,
     objective: value.objective,
     targetAmount: value.targetAmount,
+    ...(entryCurrency.currency ? { currency: entryCurrency.currency } : {}),
     initialAmount: value.initialAmount,
     startDate: value.startDate,
     methodId: value.methodId,
@@ -301,6 +335,35 @@ function parseBudgets(value: unknown): BudgetMonth[] | null {
   return budgets.sort((a, b) => (a.id < b.id ? -1 : 1))
 }
 
+function parseSecondaryCurrency(value: unknown): SecondaryCurrency | null {
+  if (!isRecord(value)) return null
+  if (!isText(value.id, 1, 80)) return null
+  if (typeof value.code !== 'string') return null
+  const code = value.code.trim()
+  if (!SECONDARY_CODE_RE.test(code)) return null
+  // Tasa: positivas y finitas (fuera NaN/Infinity/no-números de un respaldo).
+  if (typeof value.rate !== 'number' || !Number.isFinite(value.rate)) return null
+  if (value.rate <= 0 || value.rate > MAX_RATE) return null
+  return { id: value.id, code, rate: value.rate }
+}
+
+function parseSecondaryCurrencies(value: unknown): SecondaryCurrency[] | null {
+  if (value === undefined) return []
+  if (!Array.isArray(value) || value.length > MAX_SECONDARY_CURRENCIES) return null
+  const seen = new Set<string>()
+  const result: SecondaryCurrency[] = []
+  for (const item of value) {
+    const currency = parseSecondaryCurrency(item)
+    if (!currency) return null
+    const key = currency.code.toUpperCase()
+    if (seen.has(currency.id) || seen.has(key)) return null
+    seen.add(currency.id)
+    seen.add(key)
+    result.push(currency)
+  }
+  return result
+}
+
 function parseSettings(value: unknown): Settings | null {
   if (!isRecord(value)) return null
   if (value.locale !== null && !oneOf(value.locale, LOCALES)) return null
@@ -314,6 +377,20 @@ function parseSettings(value: unknown): Settings | null {
   if (!oneOf(value.budgetMode, BUDGET_MODES)) return null
   if (value.dailyTipPopup !== undefined && typeof value.dailyTipPopup !== 'boolean') return null
   if (value.showTipFab !== undefined && typeof value.showTipFab !== 'boolean') return null
+  if (
+    value.showSecondaryCurrencies !== undefined &&
+    typeof value.showSecondaryCurrencies !== 'boolean'
+  ) {
+    return null
+  }
+  if (
+    value.secondaryRounding !== undefined &&
+    !oneOf(value.secondaryRounding, SECONDARY_ROUNDINGS)
+  ) {
+    return null
+  }
+  const secondaryCurrencies = parseSecondaryCurrencies(value.secondaryCurrencies)
+  if (!secondaryCurrencies) return null
   if (value.activeMonth !== null && !isMonthKey(value.activeMonth)) return null
 
   return {
@@ -328,6 +405,10 @@ function parseSettings(value: unknown): Settings | null {
     dailyTipPopup: value.dailyTipPopup !== false,
     showTipFab: value.showTipFab !== false,
     activeMonth: value.activeMonth,
+    secondaryCurrencies,
+    showSecondaryCurrencies: value.showSecondaryCurrencies !== false,
+    // Copias anteriores no traen el ajuste: rige el automático de siempre.
+    secondaryRounding: value.secondaryRounding ?? 'smart',
   }
 }
 
@@ -403,12 +484,19 @@ export function normalizeStoredState(value: unknown): AppState | null {
       dailyTipPopup: rawSettings.dailyTipPopup !== false,
       showTipFab: rawSettings.showTipFab !== false,
       activeMonth: isMonthKey(rawSettings.activeMonth) ? rawSettings.activeMonth : null,
+      // Las monedas secundarias guardadas deben sobrevivir a la recarga:
+      // se parsean con la misma validación estricta que un respaldo.
+      secondaryCurrencies: parseSecondaryCurrencies(rawSettings.secondaryCurrencies) ?? [],
+      showSecondaryCurrencies: rawSettings.showSecondaryCurrencies !== false,
+      secondaryRounding: oneOf(rawSettings.secondaryRounding, SECONDARY_ROUNDINGS)
+        ? rawSettings.secondaryRounding
+        : 'smart',
     },
     income: value.income,
     categories: value.categories,
     goals: value.goals,
     budgets: value.budgets ?? [],
-  } as AppState
+  } as unknown as AppState
 
   const result = parseAppState(candidate)
   return result.ok ? result.value : null

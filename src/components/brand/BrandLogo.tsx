@@ -46,7 +46,7 @@ export function BrandLockup({
           Financ-ING
         </span>
         {subtitle ? (
-          <span className={cn('mt-0.5 block truncate text-[11px] text-muted', subtitleClassName)}>
+          <span className={cn('mt-0.5 block truncate text-xs text-muted', subtitleClassName)}>
             {subtitle}
           </span>
         ) : null}

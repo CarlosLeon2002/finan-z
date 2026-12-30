@@ -75,7 +75,7 @@ export function SmartAlerts({
                   <button
                     type="button"
                     onClick={() => onNavigate(alert.action as 'partition' | 'savings')}
-                    className="mt-2 inline-flex items-center gap-1 text-xs font-semibold underline-offset-4 hover:underline"
+                    className="-ml-1 mt-1 inline-flex min-h-11 items-center gap-1 px-1 text-sm font-semibold underline-offset-4 hover:underline"
                   >
                     {alert.action === 'partition'
                       ? t('alerts.goToPartition')

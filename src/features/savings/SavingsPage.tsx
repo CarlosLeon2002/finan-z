@@ -73,7 +73,7 @@ function FeaturedGoal({ goal, onOpen, onEdit }: GoalShowProps) {
           type="button"
           aria-label={t('common.edit')}
           onClick={onEdit}
-          className="shrink-0 rounded-lg p-2 text-muted transition hover:bg-surface-2 hover:text-text"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-muted transition hover:bg-surface-2 hover:text-text"
         >
           <PencilIcon className="h-4.5 w-4.5" />
         </button>
@@ -103,7 +103,7 @@ function FeaturedGoal({ goal, onOpen, onEdit }: GoalShowProps) {
           {stats.map((stat, index) => (
             <div key={stat.label} className={cn('min-w-0 px-3', index === 0 && 'pl-0', index === stats.length - 1 && 'pr-0 text-right')}>
               <dt className="truncate text-xs text-muted">{stat.label}</dt>
-              <dd className="figure mt-1 truncate text-sm font-semibold text-text sm:text-base">
+              <dd className="figure mt-1 break-words text-sm font-semibold text-text">
                 {stat.value}
               </dd>
             </div>
@@ -120,7 +120,7 @@ function FeaturedGoal({ goal, onOpen, onEdit }: GoalShowProps) {
         <Badge tone={tone === 'danger' ? 'danger' : tone === 'success' ? 'success' : 'primary'}>
           {isComplete ? t('savings.completedBadge') : t(TERM_LABEL_KEY[math.term])}
         </Badge>
-        <Button size="sm" variant="secondary" className="min-h-11 sm:min-h-0" onClick={onOpen}>
+        <Button size="sm" variant="secondary" onClick={onOpen}>
           {t('savings.openDetail')}
         </Button>
       </div>
@@ -159,22 +159,23 @@ function GoalRow({ goal, onOpen, onEdit }: GoalShowProps) {
         </p>
       </div>
 
-      <div className="shrink-0 text-right">
-        <p className="figure text-sm font-semibold text-text">{formatMoney(math.currentSaved, 0)}</p>
-        <p className="text-xs text-muted">{formatPercent(math.progress)}</p>
-      </div>
-
+      {/* Editar siempre visible en móvil (antes solo en escritorio); monto y
+          detalle se apilan a la derecha para no estrangular el título. */}
       <button
         type="button"
         aria-label={t('common.edit')}
         onClick={onEdit}
-        className="hidden shrink-0 rounded-lg p-2 text-muted transition hover:bg-surface-2 hover:text-text sm:block"
+        className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-muted transition hover:bg-surface-2 hover:text-text"
       >
         <PencilIcon className="h-4 w-4" />
       </button>
-      <Button size="sm" variant="ghost" onClick={onOpen} className="min-h-11 shrink-0 sm:min-h-0">
-        {t('savings.openDetail')}
-      </Button>
+      <div className="flex shrink-0 flex-col items-end gap-1">
+        <p className="figure text-[15px] font-semibold text-text">{formatMoney(math.currentSaved, 0)}</p>
+        <p className="text-xs text-muted">{formatPercent(math.progress)}</p>
+        <Button size="sm" variant="ghost" onClick={onOpen} className="shrink-0 px-3">
+          {t('savings.openDetail')}
+        </Button>
+      </div>
     </li>
   )
 }
@@ -233,7 +234,7 @@ export function SavingsPage() {
   const [featured, ...rest] = shownGoals
 
   return (
-    <div className="animate-fade-up space-y-10 md:space-y-12">
+    <div className="animate-fade-up space-y-8">
       <SectionHeader
         title={t('savings.title')}
         description={t('savings.subtitle')}
@@ -267,7 +268,7 @@ export function SavingsPage() {
         <>
           {/* Filtro compacto: una sola fila de chips con desplazamiento lateral. */}
           <div
-            className="no-scrollbar -mx-5 -mt-4 flex gap-2 overflow-x-auto px-5 pb-1 pe-16 sm:mx-0 sm:px-0 sm:pe-14"
+            className="no-scrollbar -mx-4 -mt-4 flex gap-2 overflow-x-auto px-4 pb-1"
             role="group"
             aria-label={t('dashboard.goalsTitle')}
           >

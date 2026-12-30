@@ -83,6 +83,30 @@ export interface Settings {
   showTipFab: boolean
   /** Mes visible en modo variable (`YYYY-MM`). */
   activeMonth: string | null
+  /** Monedas secundarias informativas (tasa manual contra la principal). */
+  secondaryCurrencies: SecondaryCurrency[]
+  /** Mostrar u ocultar las equivalencias secundarias en la interfaz. */
+  showSecondaryCurrencies: boolean
+  /** Redondeo aplicado a las equivalencias secundarias mostradas. */
+  secondaryRounding: SecondaryRounding
+}
+
+/**
+ * Cómo se redondean las equivalencias: automático (actual), en unidades,
+ * en centésimas o exacto (hasta 4 decimales, sin rellenar ceros).
+ */
+export type SecondaryRounding = 'smart' | 'units' | 'cents' | 'exact'
+
+/** Moneda secundaria opcional: solo lectura informativa, nunca contabilidad. */
+export interface SecondaryCurrency {
+  id: string
+  /**
+   * Código ISO de 3 letras o etiqueta personalizada corta.
+   * Las etiquetas no-ISO se muestran tal cual (p. ej. «Bs»).
+   */
+  code: string
+  /** Cuántas unidades de esta moneda equivalen a 1 unidad de la principal. */
+  rate: number
 }
 
 export interface IncomeProfile {
@@ -118,7 +142,14 @@ export interface ExpenseCategory {
   label: string
   emoji: string
   color: string
+  /**
+   * Monto SIEMPRE en la moneda principal (así los totales y la sincronía con
+   * ahorros no cambian). `currency` solo recuerda en qué denominación se
+   * escribió al editar; al guardar se convierte con la tasa manual vigente.
+   */
   amount: number
+  /** Denominación de edición (principal o secundaria); ausente = principal. */
+  currency?: string
   /** Estado del pago: `false` = pendiente, `true` = pagado. */
   paid: boolean
   /** Fecha de registro del gasto: `YYYY-MM-DD`. */
@@ -158,7 +189,10 @@ export interface Contribution {
   id: string
   /** Fecha ISO corta: `YYYY-MM-DD`. */
   date: string
+  /** Monto en moneda principal (ver `ExpenseCategory.amount`). */
   amount: number
+  /** Denominación de edición del aporte; ausente = principal. */
+  currency?: string
 }
 
 /**
@@ -180,7 +214,10 @@ export interface SavingsGoal {
   id: string
   title: string
   objective: ObjectiveKey
+  /** Monto en moneda principal (ver `ExpenseCategory.amount`). */
   targetAmount: number
+  /** Denominación de edición de la meta; ausente = principal. */
+  currency?: string
   /** Monto ya disponible al crear la meta (no depende de aportes). */
   initialAmount: number
   /** `YYYY-MM-DD`: desde aquí se cuenta el plazo. */

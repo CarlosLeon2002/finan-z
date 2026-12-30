@@ -20,10 +20,11 @@ const VARIANT_CLASS: Record<Variant, string> = {
   success: 'bg-success text-on-success hover:opacity-90 active:scale-[0.98]',
 }
 
+/** Android-first: ningún botón baja de 44 px de alto (targets táctiles). */
 const SIZE_CLASS: Record<Size, string> = {
-  sm: 'h-9 px-3.5 text-sm rounded-xl gap-1.5',
-  md: 'h-11 px-4 text-sm rounded-xl gap-2',
-  lg: 'h-12 px-5 text-base rounded-2xl gap-2',
+  sm: 'min-h-11 px-4 text-sm rounded-xl gap-1.5',
+  md: 'min-h-12 px-4 text-base rounded-xl gap-2',
+  lg: 'min-h-13 px-5 text-base rounded-2xl gap-2',
 }
 
 export function Button({

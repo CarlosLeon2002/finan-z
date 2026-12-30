@@ -4,8 +4,17 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- Android-first: `viewport-fit=cover` + áreas seguras; `interactive-widget`
+         redimensiona el contenido con el teclado visible en Chrome Android.
+         Sin `maximum-scale`: el zoom manual sigue disponible (el auto-zoom al
+         enfocar se evita con campos de 16 px). -->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
+    />
     <meta name="theme-color" content="#0f7a55" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta
       name="description"
       content="Financ-ING te ayuda a organizar tu ingreso, repartirlo con calma y avanzar hacia tus metas. Tus datos se quedan en tu dispositivo."

@@ -1,10 +1,17 @@
 import { useState } from 'react'
 import { useI18n } from '../../app/i18n'
+import { useAppState } from '../../app/state'
 import type { CategoryPreset, ExpenseCategory } from '../../types'
 import { PALETTE, PRESET_META, createCategory } from '../../domain/partition'
+import {
+  SECONDARY_MAX_DECIMALS,
+  toDisplayAmount,
+  toPrimaryAmount,
+} from '../../domain/secondaryCurrencies'
 import { useNumberInput } from '../../hooks/useNumberInput'
 import { cn } from '../../lib/cn'
 import { Button } from '../../components/ui/Button'
+import { CurrencySelector } from '../../components/ui/CurrencySelector'
 import { AffixedInput, Field, Input } from '../../components/ui/Field'
 import { Chip } from '../../components/ui/Feedback'
 import { Modal } from '../../components/ui/Modal'
@@ -45,9 +52,30 @@ interface CategoryDialogProps {
  * El color es el que aparece en la torta, por eso se ofrece desde aquí.
  */
 export function CategoryDialog({ open, category, onClose, onSave, onRemove }: CategoryDialogProps) {
-  const { t, currencySymbol } = useI18n()
+  const { t, currencySymbol, locale } = useI18n()
+  const { state } = useAppState()
+  const primaryCurrency = state.settings.currency
+  const secondaries = state.settings.secondaryCurrencies
+
   const [draft, setDraft] = useState<ExpenseCategory>(() => category ?? createCategory('housing'))
-  const amount = useNumberInput(draft.amount, (value) => setDraft((previous) => ({ ...previous, amount: value })))
+  // Denominación visible del monto: el guardado sigue siendo el canónico.
+  const [displayCurrency, setDisplayCurrency] = useState<string>(
+    () => (category?.currency ?? primaryCurrency).toUpperCase(),
+  )
+  const amount = useNumberInput(
+    toDisplayAmount(draft.amount, displayCurrency, primaryCurrency, secondaries),
+    (value) =>
+      setDraft((previous) => ({
+        ...previous,
+        amount: toPrimaryAmount(value, displayCurrency, primaryCurrency, secondaries),
+      })),
+    {
+      // En secundaria se escribe con máx. 4 decimales; en la principal, como siempre.
+      maxDecimals:
+        displayCurrency === primaryCurrency ? 6 : SECONDARY_MAX_DECIMALS,
+      locale,
+    },
+  )
 
   // Al abrir (o cambiar la categoría objetivo) se recarga el borrador:
   // ajuste de estado durante el render, sin efectos ni carreras.
@@ -55,7 +83,10 @@ export function CategoryDialog({ open, category, onClose, onSave, onRemove }: Ca
   const [prevKey, setPrevKey] = useState<string | null>(dialogKey)
   if (prevKey !== dialogKey) {
     setPrevKey(dialogKey)
-    if (open) setDraft(category ?? createCategory('other'))
+    if (open) {
+      setDraft(category ?? createCategory('other'))
+      setDisplayCurrency((category?.currency ?? primaryCurrency).toUpperCase())
+    }
   }
 
   const presetLabel = t(`presets.${draft.preset}.label`)
@@ -74,7 +105,11 @@ export function CategoryDialog({ open, category, onClose, onSave, onRemove }: Ca
 
   const handleSave = () => {
     if (!canSave) return
-    onSave({ ...draft, label: draft.label.trim() })
+    onSave({
+      ...draft,
+      label: draft.label.trim(),
+      currency: displayCurrency === primaryCurrency ? undefined : displayCurrency,
+    })
   }
 
   return (
@@ -148,7 +183,7 @@ export function CategoryDialog({ open, category, onClose, onSave, onRemove }: Ca
                   aria-pressed={draft.emoji === emoji}
                   onClick={() => setDraft((previous) => ({ ...previous, emoji }))}
                   className={cn(
-                    'grid h-9 w-9 place-items-center rounded-xl text-lg transition',
+                    'grid h-11 w-11 place-items-center rounded-xl text-lg transition',
                     draft.emoji === emoji
                       ? 'bg-surface shadow-sm ring-2 ring-primary'
                       : 'hover:bg-surface',
@@ -169,27 +204,39 @@ export function CategoryDialog({ open, category, onClose, onSave, onRemove }: Ca
                   aria-pressed={draft.color === color}
                   aria-label={color}
                   onClick={() => setDraft((previous) => ({ ...previous, color }))}
-                  className={cn(
-                    'h-8 w-8 rounded-full transition',
-                    draft.color === color ? 'ring-2 ring-offset-2 ring-text' : 'hover:scale-110',
-                  )}
-                  style={{ backgroundColor: color }}
-                />
+                  className="grid h-11 w-11 place-items-center rounded-full transition"
+                >
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      'block h-8 w-8 rounded-full transition',
+                      draft.color === color ? 'ring-2 ring-offset-2 ring-text' : 'hover:scale-110',
+                    )}
+                    style={{ backgroundColor: color }}
+                  />
+                </button>
               ))}
             </div>
           </Field>
         </div>
 
-        <Field label={t('common.amount')} htmlFor="category-amount">
-          <AffixedInput
-            id="category-amount"
-            inputMode="decimal"
-            prefix={currencySymbol}
-            value={amount.value}
-            onChange={amount.onChange}
-            placeholder="0"
+        <div className="grid gap-3 sm:grid-cols-[11rem_1fr]">
+          <CurrencySelector
+            id="category-currency"
+            value={displayCurrency}
+            onChange={setDisplayCurrency}
           />
-        </Field>
+          <Field label={t('common.amount')} htmlFor="category-amount">
+            <AffixedInput
+              id="category-amount"
+              inputMode="decimal"
+              prefix={displayCurrency === primaryCurrency ? currencySymbol : displayCurrency}
+              value={amount.value}
+              onChange={amount.onChange}
+              placeholder="0"
+            />
+          </Field>
+        </div>
 
         <div className="grid gap-5 sm:grid-cols-2">
           <Field label={t('partition.entryDate')} htmlFor="category-date">

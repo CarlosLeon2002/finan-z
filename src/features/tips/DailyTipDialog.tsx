@@ -38,7 +38,7 @@ export function DailyTipCard() {
   const quote = quoteOfTheDay(now)
 
   return (
-    <article className="relative flex flex-col overflow-hidden rounded-3xl border border-warning/25 bg-surface p-4 sm:p-6">
+    <article className="relative flex flex-col overflow-hidden rounded-3xl border border-warning/25 bg-surface p-5">
         <div className="relative flex items-center justify-between gap-3">
           <span className="grid h-8 w-8 place-items-center rounded-xl bg-warning-soft text-on-warning-soft">
             <BulbIcon className="h-4.5 w-4.5" />
@@ -71,7 +71,7 @@ export function DailyTipCard() {
             </span>
           </blockquote>
           <p className="shrink-0 text-right">
-            <span className="block text-[11px] text-muted">{t('tips.nextInLabel')}</span>
+            <span className="block text-xs text-muted">{t('tips.nextInLabel')}</span>
             <span className="figure mt-0.5 block text-base font-semibold text-text">
               {untilMidnight(now, locale)}
             </span>
@@ -93,9 +93,7 @@ export function DailyTipDialog({ open, onClose }: { open: boolean; onClose: () =
       description={t('tips.today', { date: formatDate(now) })}
       size="md"
     >
-      <div className="max-h-[70vh] overflow-y-auto p-4 sm:p-5">
-        <DailyTipCard />
-      </div>
+      <DailyTipCard />
     </Modal>
   )
 }

@@ -29,9 +29,13 @@ export function Field({ label, hint, htmlFor, children, className }: FieldProps)
   )
 }
 
+/**
+ * Control base (Android-first): 48 px de alto y texto de 16 px para que el
+ * teclado no dispare el auto-zoom en Android/Chrome al recibir foco.
+ */
 const CONTROL_CLASS =
-  'h-11 w-full rounded-xl border border-border bg-surface-2 px-3.5 text-sm text-text ' +
-  'placeholder:text-muted/70 transition-colors focus:border-primary focus:bg-surface ' +
+  'h-12 w-full rounded-xl border border-border bg-surface-2 px-3.5 text-base text-text ' +
+  'placeholder:text-muted transition-colors focus:border-primary focus:bg-surface ' +
   'focus:outline-none focus:ring-4 focus:ring-primary/10 disabled:opacity-60'
 
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
@@ -48,7 +52,10 @@ interface AffixedInputProps extends Omit<InputProps, 'prefix'> {
   suffix?: ReactNode
 }
 
-export function AffixedInput({ prefix, suffix, className, ...props }: AffixedInputProps) {
+export function AffixedInput({ prefix, suffix, className, style, ...props }: AffixedInputProps) {
+  // El relleno izquierdo crece con el prefijo: un símbolo («$) ocupa 1ch,
+  // pero un código secundario («USD», «Bs») no debe montarse sobre la cifra.
+  const prefixText = typeof prefix === 'string' ? prefix : null
   return (
     <div className="relative">
       {prefix ? (
@@ -57,8 +64,18 @@ export function AffixedInput({ prefix, suffix, className, ...props }: AffixedInp
         </span>
       ) : null}
       <Input
-        className={cn(Boolean(prefix) && 'pl-9', Boolean(suffix) && 'pr-14', className)}
         {...props}
+        style={{
+          ...style,
+          ...(prefixText
+            ? { paddingLeft: `calc(0.75rem + ${prefixText.length}ch + 0.5rem)` }
+            : {}),
+        }}
+        className={cn(
+          Boolean(prefix) && !prefixText && 'pl-9',
+          Boolean(suffix) && 'pr-14',
+          className,
+        )}
       />
       {suffix ? (
         <span className="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-xs font-medium text-muted">

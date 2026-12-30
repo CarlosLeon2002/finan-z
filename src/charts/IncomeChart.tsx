@@ -31,7 +31,8 @@ interface IncomeChartProps {
   formatAmount: (value: number, digits?: number) => string
   /** Fracción (0..1) ya formateada según el idioma activo. */
   formatPercent: (fraction: number) => string
-  onSelect?: (id: string) => void
+  /** `null` = soltar la selección (vuelve al resumen). */
+  onSelect?: (id: string | null) => void
   selectedId?: string | null
   className?: string
 }
@@ -67,7 +68,7 @@ export function IncomeChart({
 
   // Con muchas categorías, las más pequeñas se resumen en “Otros” para que la
   // gráfica conserve espacio, contraste y etiquetas legibles.
-  const grouped = groupSlices(slices, style === 'ranking' ? 12 : 8, labels.otherLabel)
+  const grouped = groupSlices(slices, 8, labels.otherLabel)
 
   if (style === 'ranking') {
     const rows: RankRow[] = grouped.map((slice) => ({
@@ -134,6 +135,7 @@ export function IncomeChart({
       emptyLabel={labels.emptyLabel}
       ariaSummary={ariaSummary}
       formatAmount={(value) => formatAmount(value)}
+      formatCenterAmount={(value) => formatAmount(value, 0)}
       formatShare={shareOfAssigned}
       onSelect={onSelect}
       selectedId={selectedId}

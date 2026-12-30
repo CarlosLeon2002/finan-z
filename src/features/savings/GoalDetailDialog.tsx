@@ -15,6 +15,12 @@ import { TERM_LABEL_KEY } from '../../i18n/keys'
 import type { SavingsGoal } from '../../types'
 import { AnimatedNumber } from '../../components/ui/AnimatedNumber'
 import { Button } from '../../components/ui/Button'
+import { CurrencySelector } from '../../components/ui/CurrencySelector'
+import {
+  SECONDARY_MAX_DECIMALS,
+  toDisplayAmount,
+  toPrimaryAmount,
+} from '../../domain/secondaryCurrencies'
 import { AffixedInput, Field, Input } from '../../components/ui/Field'
 import { Badge, ProgressBar } from '../../components/ui/Feedback'
 import { CheckIcon, LockIcon, PlusIcon, TrashIcon } from '../../components/ui/Icon'
@@ -40,45 +46,85 @@ function Stat({ label, value, hint }: StatProps) {
 }
 
 interface ContributionFormProps {
-  onAdd: (input: { date: string; amount: number }) => void
+  onAdd: (input: { date: string; amount: number; currency?: string }) => void
   /** Aporte sugerido para el periodo actual. */
   suggested: number
   /** Lo que falta para completar la meta. */
   remaining: number
+  /** Denominación inicial (la de la meta); el monto guardado es el canónico. */
+  defaultCurrency?: string
 }
 
-function ContributionForm({ onAdd, suggested, remaining }: ContributionFormProps) {
-  const { t, currencySymbol, formatMoney } = useI18n()
+function ContributionForm({ onAdd, suggested, remaining, defaultCurrency }: ContributionFormProps) {
+  const { t, currencySymbol, formatMoney, locale } = useI18n()
+  const { state } = useAppState()
+  const primaryCurrency = state.settings.currency
+  const secondaries = state.settings.secondaryCurrencies
+
   const [amountText, setAmountText] = useState('')
   const [date, setDate] = useState(todayISO())
-  const amount = parseAmount(amountText)
+  const [displayCurrency, setDisplayCurrency] = useState<string>(
+    () => (defaultCurrency ?? primaryCurrency).toUpperCase(),
+  )
+  const amount = parseAmount(amountText, locale)
+
+  /** Cambia la denominación conservando el valor económico ya escrito. */
+  const switchCurrency = (code: string) => {
+    if (code === displayCurrency) return
+    const canonical = toPrimaryAmount(amount, displayCurrency, primaryCurrency, secondaries)
+    setDisplayCurrency(code)
+    if (amountText.trim() !== '') {
+      setAmountText(String(toDisplayAmount(canonical, code, primaryCurrency, secondaries)))
+    }
+  }
 
   const handleAdd = () => {
     if (amount <= 0) return
-    onAdd({ date, amount })
+    onAdd({
+      date,
+      amount: toPrimaryAmount(amount, displayCurrency, primaryCurrency, secondaries),
+      currency: displayCurrency === primaryCurrency ? undefined : displayCurrency,
+    })
     setAmountText('')
   }
 
   const fill = (value: number) => {
     if (value <= 0) return
-    setAmountText(String(Math.round(value)))
+    setAmountText(
+      String(
+        Math.round(
+          toDisplayAmount(value, displayCurrency, primaryCurrency, secondaries),
+        ),
+      ),
+    )
   }
 
   return (
     <div className="rounded-2xl border border-dashed border-border p-3">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-        <Field label={t('savings.contributionAmount')} htmlFor="contribution-amount" className="flex-1">
-          <AffixedInput
-            id="contribution-amount"
-            inputMode="decimal"
-            prefix={currencySymbol}
-            value={amountText}
-            onChange={(event) => setAmountText(event.target.value)}
-            placeholder="0"
-          />
-        </Field>
+      <Field label={t('savings.contributionAmount')} htmlFor="contribution-amount">
+        <AffixedInput
+          id="contribution-amount"
+          inputMode="decimal"
+          prefix={displayCurrency === primaryCurrency ? currencySymbol : displayCurrency}
+          value={amountText}
+          onChange={(event) => {
+            const raw = event.target.value
+            // En secundaria: máx. 4 decimales al escribir.
+            if (
+              displayCurrency !== primaryCurrency &&
+              raw !== '' &&
+              !new RegExp(`^\\d*[.,]?\\d{0,${SECONDARY_MAX_DECIMALS}}$`).test(raw)
+            ) {
+              return
+            }
+            setAmountText(raw)
+          }}
+          placeholder="0"
+        />
+      </Field>
 
-        <Field label={t('savings.contributionDate')} htmlFor="contribution-date" className="sm:w-44">
+      <div className="mt-3 grid grid-cols-2 gap-3">
+        <Field label={t('savings.contributionDate')} htmlFor="contribution-date">
           <Input
             id="contribution-date"
             type="date"
@@ -86,16 +132,21 @@ function ContributionForm({ onAdd, suggested, remaining }: ContributionFormProps
             onChange={(event) => setDate(event.target.value)}
           />
         </Field>
-
-        <Button
-          onClick={handleAdd}
-          disabled={amount <= 0}
-          icon={<PlusIcon className="h-4 w-4" />}
-          className="sm:mb-0.5"
-        >
-          {t('savings.addContribution')}
-        </Button>
+        <CurrencySelector
+          id="contribution-currency"
+          value={displayCurrency}
+          onChange={switchCurrency}
+        />
       </div>
+
+      <Button
+        onClick={handleAdd}
+        disabled={amount <= 0}
+        icon={<PlusIcon className="h-4 w-4" />}
+        className="mt-3 w-full min-[560px]:w-auto"
+      >
+        {t('savings.addContribution')}
+      </Button>
 
       {suggested > 0 || remaining > 0 ? (
         <div className="mt-2.5 flex flex-wrap gap-2">
@@ -165,7 +216,7 @@ export function GoalDetailDialog({ open, goal, onClose, onRemove }: GoalDetailDi
     goal.id,
   )
 
-  const handleAdd = (input: { date: string; amount: number }) => {
+  const handleAdd = (input: { date: string; amount: number; currency?: string }) => {
     const wasComplete = math.target > 0 && math.currentSaved >= math.target
     addContribution(goal.id, input)
     // Se cruza el 100 % con este aporte: se celebra una sola vez.
@@ -296,7 +347,7 @@ export function GoalDetailDialog({ open, goal, onClose, onRemove }: GoalDetailDi
             </div>
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3">
             <Stat label={t('savings.saved')} value={formatMoney(math.currentSaved)} />
             <Stat label={t('savings.falta')} value={formatMoney(math.remaining)} />
             <Stat
@@ -326,7 +377,7 @@ export function GoalDetailDialog({ open, goal, onClose, onRemove }: GoalDetailDi
         <div className="rounded-2xl border border-border p-4">
           <p className="text-sm font-semibold text-text">{t('savings.projection')}</p>
           <p className="mt-1 text-xs leading-relaxed text-muted">{t('savings.projectionHint')}</p>
-          <div className="mt-3 h-56 sm:h-72">
+          <div className="mt-3 h-64">
             <SavingsProjection
               points={points}
               labels={labels}
@@ -381,6 +432,12 @@ export function GoalDetailDialog({ open, goal, onClose, onRemove }: GoalDetailDi
                     >
                       <span className="text-muted">{formatDate(contribution.date)}</span>
                       <span className="flex items-center gap-2">
+                        {contribution.currency &&
+                        contribution.currency !== state.settings.currency ? (
+                          <span className="text-xs font-medium text-muted">
+                            {contribution.currency}
+                          </span>
+                        ) : null}
                         <span className="font-medium text-text">
                           {formatMoney(contribution.amount)}
                         </span>
@@ -388,7 +445,7 @@ export function GoalDetailDialog({ open, goal, onClose, onRemove }: GoalDetailDi
                           type="button"
                           aria-label={t('common.remove')}
                           onClick={() => removeContribution(goal.id, contribution.id)}
-                          className="rounded-lg p-1.5 text-muted transition hover:bg-danger-soft hover:text-on-danger-soft"
+                          className="-mr-2 grid h-11 w-11 place-items-center rounded-xl text-muted transition hover:bg-danger-soft hover:text-on-danger-soft"
                         >
                           <TrashIcon className="h-4 w-4" />
                         </button>
@@ -402,6 +459,7 @@ export function GoalDetailDialog({ open, goal, onClose, onRemove }: GoalDetailDi
           <ContributionForm
             suggested={math.requiredPerPeriod}
             remaining={math.remaining}
+            defaultCurrency={goal.currency}
             onAdd={handleAdd}
           />
 

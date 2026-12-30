@@ -32,6 +32,35 @@ dispositivo y la app funciona sin conexión.
   copias `.txt` que se comprueban antes de restaurar, repetición de la
   introducción, reinicio de datos e instalación como app (PWA).
 
+## Novedades de la versión 1.4.0
+
+- **Android primero**: toda la app vive en una columna móvil centrada
+  (también en escritorio), con áreas seguras, `theme-color` sincronizado
+  con el acento (verde y V-Rock), campos de 48px y 16px sin auto-zoom y
+  objetivos táctiles de 44px o más en toda la interfaz.
+- **Presupuesto alrededor del dinero disponible**: arriba de todo, un
+  resumen grande y tocable —Ingreso / Asignado / Disponible— abre la hoja
+  del monto (primera vez y cada actualización, sin bajar a buscar). La
+  gráfica queda sola como hero, sin nada flotando encima.
+- **Monedas secundarias**: equivalencias opcionales frente a la principal
+  (códigos internacionales o etiquetas propias, tasa manual por moneda),
+  visibles en Resumen y Presupuesto sin tocar los cálculos. Redondeo
+  configurable (automático, unidades, centésimas o exacto a 4 decimales) y
+  máximo 4 decimales al escribir montos en secundaria —incluida la
+  corrección de tasas como «0,027», que antes se guardaba como 27—.
+- **Selector de moneda al editar**: gastos, metas y aportes pueden
+  escribirse en la principal o en cualquier secundaria guardada; la
+  conversión usa la tasa vigente y el monto se guarda siempre en la moneda
+  principal, así la sincronía de ahorros y las copias anteriores no cambian.
+- **Gráficas sin solapes**: las porciones menores al 2 % se agrupan en
+  «Otros», la dona muestra una lectura central única al seleccionar, el
+  tooltip se cierra al desplazar o tocar fuera, y el ranking son filas
+  limpias que nunca se recortan. La tarjeta «Mi presupuesto» del inicio ya
+  no desborda: el gasto mayor va en una pastilla compacta.
+- **Ajustes agrupado**: secciones colapsables con resumen del estado
+  actual (idioma/moneda, secundarias, apariencia, gráficas, consejos,
+  copias .txt, datos y aplicación) y accesos rápidos arriba de todo.
+
 ## Novedades de la versión 1.3.3.6
 
 - **Ingreso al toque, sin bajar**: tocar el ingreso en la barra del mes

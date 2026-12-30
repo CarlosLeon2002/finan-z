@@ -24,9 +24,12 @@ interface AllocationDoughnutProps {
   emptyLabel: string
   ariaSummary: string
   formatAmount: (value: number) => string
+  /** Formato compacto (sin decimales) para la cifra central al seleccionar. */
+  formatCenterAmount?: (value: number) => string
   /** Porcentaje del total ya formateado según el idioma activo. */
   formatShare: (amount: number) => string
-  onSelect?: (id: string) => void
+  /** `null` = soltar la selección (volver al resumen). */
+  onSelect?: (id: string | null) => void
   selectedId?: string | null
   className?: string
 }
@@ -43,10 +46,10 @@ export function AllocationDoughnut({
   total,
   centerValue,
   centerLabel,
-  centerSub,
   emptyLabel,
   ariaSummary,
   formatAmount,
+  formatCenterAmount,
   formatShare,
   onSelect,
   selectedId,
@@ -97,13 +100,15 @@ export function AllocationDoughnut({
     responsive: true,
     maintainAspectRatio: false,
     cutout: '66%',
-    layout: { padding: 8 },
+    // Aire para que el sector seleccionado (desplazado) no se recorte.
+    layout: { padding: 14 },
     interaction: { mode: 'nearest', intersect: true },
     animation: { animateRotate: true, animateScale: false, duration: 850, easing: 'easeOutQuart' },
     onClick: (_event, elements) => {
       const element = elements[0]
       if (!element || !onSelect) return
-      onSelect(slices[element.index].id)
+      const id = slices[element.index]?.id
+      if (id) onSelect(id === selectedId ? null : id)
     },
     plugins: {
       legend: { display: false },
@@ -121,23 +126,49 @@ export function AllocationDoughnut({
     },
   }
 
+  // Resumen único central: al seleccionar un sector (o su fila de leyenda)
+  // muestra esa porción; al soltar, vuelve al total asignado.
+  const selectedSlice = selectedId
+    ? (slices.find((slice) => slice.id === selectedId) ?? null)
+    : null
+  const shownValue = selectedSlice
+    ? (formatCenterAmount ?? formatAmount)(selectedSlice.amount)
+    : centerValue
+  const shownLabel = selectedSlice ? selectedSlice.label : centerLabel
+  // Sin selección no se dibuja el sub-resumen dentro del anillo: el hueco a
+  // 360 px no lo admite sin montarse sobre el aro (ya se ve sobre la gráfica).
+  const shownSub = selectedSlice ? formatShare(selectedSlice.amount) : undefined
+
   return (
     <div className={cn('flex h-full min-h-48 w-full flex-col', className)}>
-      <div role="img" aria-label={ariaSummary} className="relative min-h-44 flex-1 sm:min-h-0">
+      <div
+        role="img"
+        aria-label={ariaSummary}
+        className="relative min-h-44 flex-1 [container-type:inline-size]"
+      >
         <Doughnut data={data} options={options} />
         <div className="pointer-events-none absolute inset-0 grid place-items-center">
-          <div className="max-w-[62%] text-center">
+          {/* El sello central se dimensiona con `cqw` del contenedor: el monto
+              nunca se monta sobre el anillo, tenga el valor que tenga. */}
+          <div className="max-w-[32cqw] text-center">
             <p
-              key={centerValue}
-              className="figure animate-pop text-3xl font-semibold leading-none tracking-tight text-primary-strong sm:text-4xl"
+              key={`${shownValue}|${shownLabel}`}
+              className="figure animate-pop text-[clamp(0.95rem,4.4cqw,1.3rem)] font-semibold leading-tight tracking-tight text-primary-strong [overflow-wrap:anywhere]"
             >
-              {centerValue}
+              {shownValue}
             </p>
-            <p className="mt-2 text-sm text-muted">{centerLabel}</p>
-            {centerSub ? (
+            <p
+              title={shownLabel}
+              className="mt-1.5 line-clamp-2 break-words text-[clamp(0.7rem,3cqw,0.82rem)] leading-snug text-muted"
+            >
+              {shownLabel}
+            </p>
+            {shownSub ? (
               <>
                 <span aria-hidden="true" className="mx-auto mt-2.5 block h-px w-10 bg-border" />
-                <p className="mt-2 text-xs text-muted">{centerSub}</p>
+                <p className="mt-2 break-words text-[clamp(0.65rem,2.6cqw,0.72rem)] leading-snug text-muted">
+                  {shownSub}
+                </p>
               </>
             ) : null}
           </div>

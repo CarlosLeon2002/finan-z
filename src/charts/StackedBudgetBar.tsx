@@ -24,7 +24,8 @@ interface StackedBudgetBarProps {
   ariaSummary: string
   formatAmount: (value: number) => string
   formatShare: (amount: number) => string
-  onSelect?: (id: string) => void
+  /** `null` = soltar la selección. */
+  onSelect?: (id: string | null) => void
   selectedId?: string | null
   className?: string
 }
@@ -122,7 +123,7 @@ export function StackedBudgetBar({
       if (!element || !onSelect) return
       const positive = segments.filter((segment) => segment.amount > 0)
       const segment = positive[element.datasetIndex]
-      if (segment) onSelect(segment.id)
+      if (segment) onSelect(segment.id === selectedId ? null : segment.id)
     },
     scales: {
       x: {

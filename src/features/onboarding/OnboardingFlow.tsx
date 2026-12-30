@@ -92,7 +92,7 @@ function WelcomeVisual({ t, money }: VisualProps) {
               key={row.label}
               className={cn('rounded-xl border border-border p-2.5', row.tone)}
             >
-              <p className="text-[10px] text-muted">
+              <p className="text-xs text-muted">
                 {t(row.label as TranslationKey)}
               </p>
               <p className="figure mt-0.5 text-xs font-semibold text-text">
@@ -114,7 +114,7 @@ function SplitVisual({ t }: VisualProps) {
           <p className="text-xs font-semibold text-muted">
             {t('onboarding.mockSplit')}
           </p>
-          <span className="rounded-full bg-warning-soft px-2.5 py-1 text-[10px] font-semibold text-on-warning-soft">
+          <span className="rounded-full bg-warning-soft px-2.5 py-1 text-xs font-semibold text-on-warning-soft">
             {t('onboarding.mockAssigned')}
           </span>
         </div>
@@ -151,7 +151,7 @@ function SplitVisual({ t }: VisualProps) {
             ))}
           </ul>
         </div>
-        <div className="mt-4 flex items-center gap-2 rounded-xl bg-surface-2 px-3 py-2 text-[11px] text-muted">
+        <div className="mt-4 flex items-center gap-2 rounded-xl bg-surface-2 px-3 py-2 text-xs text-muted">
           <SparklesIcon className="h-3.5 w-3.5 text-primary-strong" />
           <span>{t('onboarding.mockLive')}</span>
         </div>
@@ -169,7 +169,7 @@ function GoalVisual({ t, money }: VisualProps) {
             <TargetIcon className="h-4 w-4 text-success" />
             {t('onboarding.mockTrip')}
           </span>
-          <span className="rounded-full bg-success-soft px-2.5 py-1 text-[10px] font-semibold text-on-success-soft">
+          <span className="rounded-full bg-success-soft px-2.5 py-1 text-xs font-semibold text-on-success-soft">
             72 %
           </span>
         </div>
@@ -192,11 +192,11 @@ function GoalVisual({ t, money }: VisualProps) {
               {t('onboarding.mockOfTarget', { amount: money(2000) })}
             </p>
             <div className="mt-3 space-y-1.5">
-              <div className="flex items-center gap-2 text-[11px] text-muted">
+              <div className="flex items-center gap-2 text-xs text-muted">
                 <CheckIcon className="h-3.5 w-3.5 text-success" />
                 {t('onboarding.mockSuggested', { amount: money(56) })}
               </div>
-              <div className="flex items-center gap-2 text-[11px] text-muted">
+              <div className="flex items-center gap-2 text-xs text-muted">
                 <HeartIcon className="h-3.5 w-3.5 text-primary-strong" />
                 {t('onboarding.mockCelebrate')}
               </div>
@@ -215,7 +215,7 @@ function TipVisual({ t }: VisualProps) {
         <span className="pointer-events-none absolute -right-6 -top-8 select-none font-heading text-[7rem] leading-none text-primary/10">
           “
         </span>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-warning-soft px-2.5 py-1 text-[10px] font-semibold text-on-warning-soft">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-warning-soft px-2.5 py-1 text-xs font-semibold text-on-warning-soft">
           <BookIcon className="h-3.5 w-3.5" />
           {t('onboarding.mockHabits')}
         </span>
@@ -223,7 +223,7 @@ function TipVisual({ t }: VisualProps) {
           {t('onboarding.mockTip')}
         </p>
         <p className="mt-3 text-xs text-muted">{t('onboarding.mockTipSource')}</p>
-        <div className="mt-4 rounded-xl border border-dashed border-border bg-surface-2/70 px-3 py-2 text-[11px] text-muted">
+        <div className="mt-4 rounded-xl border border-dashed border-border bg-surface-2/70 px-3 py-2 text-xs text-muted">
           {t('onboarding.mockOneIdea')}
         </div>
       </div>
@@ -248,11 +248,11 @@ function StorageVisual({ t }: VisualProps) {
           <p className="text-xs font-semibold text-on-warning-soft">
             {t('onboarding.mockBackup')}
           </p>
-          <p className="mt-1 text-[11px] leading-relaxed text-muted">
+          <p className="mt-1 text-xs leading-relaxed text-muted">
             {t('onboarding.mockBackupHint')}
           </p>
         </div>
-        <div className="mt-3 flex items-center gap-2 rounded-xl bg-surface-2 px-3 py-2 text-[11px] text-muted">
+        <div className="mt-3 flex items-center gap-2 rounded-xl bg-surface-2 px-3 py-2 text-xs text-muted">
           <WalletIcon className="h-3.5 w-3.5 text-success" />
           {t('onboarding.mockStoragePath')}
         </div>
@@ -390,7 +390,7 @@ export function OnboardingFlow() {
             </Button>
           </div>
         </div>
-        <p className="mt-2 flex items-center justify-center gap-1.5 text-center text-[11px] text-muted sm:justify-start">
+        <p className="mt-2 flex items-center justify-center gap-1.5 text-center text-xs text-muted sm:justify-start">
           <HeartIcon className="h-3.5 w-3.5 text-primary-strong" />
           {t('onboarding.skipHint')}
         </p>

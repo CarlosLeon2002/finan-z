@@ -148,9 +148,17 @@ try {
   // 4. Ingreso fijo y persistencia.
   await page.goto(`${BASE}#/partition`, { waitUntil: 'networkidle0' })
   await openIncomeConfig(page)
-  await page.waitForSelector('#net-amount', { timeout: 5000 })
-  await page.click('#net-amount', { clickCount: 3 })
-  await page.type('#net-amount', '15000')
+  await page.click('button[aria-label^="Ingreso neto mensual"]')
+  await page.waitForSelector('#month-income-dialog', { timeout: 5000 })
+  await page.evaluate(() => {
+    const input = document.querySelector('#month-income-dialog')
+    input?.focus()
+    input?.select()
+  })
+  await page.keyboard.press('Backspace')
+  await page.type('#month-income-dialog', '15000')
+  await page.keyboard.press('Escape')
+  await sleep(300)
   await sleep(300)
   const stored = await page.evaluate(() => {
     try {
@@ -162,7 +170,7 @@ try {
   })
   log('partición: ingreso fijo persistido', stored === 15000, `netAmount=${stored}`)
 
-  // v1.3.3.5: el ingreso también se edita desde la barra superior (hoja rápida).
+  // v1.3.3.5: el ingreso también se edita desde el resumen superior (hoja rápida).
   await page.click('button[aria-label^="Ingreso neto mensual"]')
   await page.waitForSelector('#month-income-dialog', { timeout: 5000 })
   await page.evaluate(() => {

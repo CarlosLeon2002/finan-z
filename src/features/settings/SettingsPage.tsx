@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react'
 import { useI18n } from '../../app/i18n'
 import { useAppState } from '../../app/state'
-import { CURRENCY_CODES, type AccentId, type ChartStyle, type CurrencyCode, type ThemeMode } from '../../types'
+import { CURRENCY_CODES, type AccentId, type ChartStyle, type CurrencyCode, type SecondaryCurrency, type SecondaryRounding, type ThemeMode } from '../../types'
 import { ACCENT_OPTIONS } from '../../theme/accents'
 import { getStateSize } from '../../storage/localStore'
 import {
@@ -18,10 +18,21 @@ import type { TranslationKey } from '../../i18n/types'
 import { Button } from '../../components/ui/Button'
 import { Card, SectionHeader } from '../../components/ui/Card'
 import { Field, Input, Select } from '../../components/ui/Field'
+import { PlusIcon, TrashIcon, PencilIcon } from '../../components/ui/Icon'
+import { useNumberInput } from '../../hooks/useNumberInput'
+import {
+  formatSecondaryValue,
+  isValidRate,
+  MAX_SECONDARY_CURRENCIES,
+  normalizeSecondaryCode,
+  SECONDARY_MAX_DECIMALS,
+} from '../../domain/secondaryCurrencies'
 import {
   AlertTriangleIcon,
   BarChartIcon,
+  BulbIcon,
   CheckIcon,
+  ChevronDownIcon,
   DeviceIcon,
   DownloadIcon,
   GaugeIcon,
@@ -34,6 +45,7 @@ import {
   SparklesIcon,
   SunIcon,
   UploadIcon,
+  WalletIcon,
 } from '../../components/ui/Icon'
 import { Modal } from '../../components/ui/Modal'
 import { SegmentedControl } from '../../components/ui/SegmentedControl'
@@ -63,6 +75,13 @@ const ACCENT_LABEL: Record<AccentId, TranslationKey> = {
   amber: 'settings.accentAmber',
   rose: 'settings.accentRose',
   graphite: 'settings.accentGraphite',
+}
+
+/** Nombre traducido de cada modo de tema (para el resumen de la sección). */
+const THEME_LABEL: Record<ThemeMode, TranslationKey> = {
+  auto: 'settings.themeAuto',
+  light: 'settings.themeLight',
+  dark: 'settings.themeDark',
 }
 
 /** Cada estilo de gráfica: icono, etiqueta y descripción corta. */
@@ -105,7 +124,7 @@ function ChartStylePicker({
   const { t } = useI18n()
   const styles: ChartStyle[] = ['donut', 'ranking', 'gauge', 'stacked']
   return (
-    <div role="radiogroup" aria-label={label} className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+    <div role="radiogroup" aria-label={label} className="grid grid-cols-2 gap-2">
       {styles.map((style) => {
         const meta = CHART_META[style]
         const isActive = style === value
@@ -137,7 +156,7 @@ function ChartStylePicker({
             >
               {t(meta.label)}
             </span>
-            <span className="text-[11px] leading-tight text-muted">{t(meta.desc)}</span>
+            <span className="text-xs leading-tight text-muted">{t(meta.desc)}</span>
           </button>
         )
       })}
@@ -157,7 +176,7 @@ function AccentPicker({
 }) {
   const { t } = useI18n()
   return (
-    <div role="group" aria-label={label} className="grid grid-cols-4 gap-2 sm:grid-cols-8">
+    <div role="group" aria-label={label} className="grid grid-cols-4 gap-2">
       {ACCENT_OPTIONS.map((option) => {
         const isActive = option.id === value
         return (
@@ -183,7 +202,7 @@ function AccentPicker({
             </span>
             <span
               className={cn(
-                'w-full break-words text-center text-[10px] leading-tight',
+                'w-full break-words text-center text-xs leading-tight',
                 isActive ? 'font-semibold text-on-primary-soft' : 'text-muted',
               )}
             >
@@ -241,25 +260,125 @@ function SettingsSwitch({
         <p className="text-sm font-medium text-text">{label}</p>
         <p className="mt-0.5 text-xs leading-relaxed text-muted">{hint}</p>
       </div>
+      {/* Área táctil de 48 px; la pista visual conserva su tamaño compacto. */}
       <button
         type="button"
         role="switch"
         aria-checked={checked}
         aria-label={label}
         onClick={() => onChange(!checked)}
-        className={cn(
-          'h-6 w-11 shrink-0 rounded-full p-0.5 transition-colors',
-          checked ? 'bg-primary' : 'bg-border',
-        )}
+        className="grid min-h-12 min-w-12 shrink-0 place-items-center rounded-full transition-colors"
       >
         <span
           className={cn(
-            'block h-5 w-5 rounded-full bg-surface transition-transform',
-            checked && 'translate-x-5',
+            'relative block h-6 w-11 rounded-full transition-colors',
+            checked ? 'bg-primary' : 'bg-border',
+          )}
+        >
+          <span
+            className={cn(
+              'absolute left-0.5 top-0.5 block h-5 w-5 rounded-full bg-surface transition-transform',
+              checked && 'translate-x-5',
+            )}
+          />
+        </span>
+      </button>
+    </div>
+  )
+}
+
+type SettingsSectionId =
+  | 'interface'
+  | 'secondary'
+  | 'appearance'
+  | 'charts'
+  | 'tips'
+  | 'backups'
+  | 'data'
+  | 'app'
+
+const SETTINGS_SECTION_IDS: SettingsSectionId[] = [
+  'interface',
+  'secondary',
+  'appearance',
+  'charts',
+  'tips',
+  'backups',
+  'data',
+  'app',
+]
+
+const OPEN_SECTIONS_KEY = 'financ-ing:settings-open-sections'
+
+function loadOpenSections(fallback: SettingsSectionId[]): SettingsSectionId[] {
+  try {
+    const raw = window.localStorage.getItem(OPEN_SECTIONS_KEY)
+    if (!raw) return fallback
+    const parsed: unknown = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return fallback
+    return parsed.filter(
+      (id): id is SettingsSectionId =>
+        typeof id === 'string' && SETTINGS_SECTION_IDS.includes(id as SettingsSectionId),
+    )
+  } catch {
+    return fallback
+  }
+}
+
+interface SettingsSectionProps {
+  id: SettingsSectionId
+  title: string
+  /** Resumen de una línea visible con la sección cerrada. */
+  summary: string
+  icon: ReactNode
+  open: boolean
+  onToggle: () => void
+  children: ReactNode
+}
+
+/**
+ * Sección agrupada y colapsable: cabecera táctil (56 px) con título, icono,
+ * resumen del estado actual y chevron; el contenido se monta solo al abrir.
+ */
+function SettingsSection({
+  id,
+  title,
+  summary,
+  icon,
+  open,
+  onToggle,
+  children,
+}: SettingsSectionProps) {
+  return (
+    <Card id={`settings-sec-${id}`} className="scroll-mt-24 overflow-hidden">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={`settings-sec-${id}-body`}
+        onClick={onToggle}
+        className="flex min-h-14 w-full items-center gap-3 px-5 py-3 text-left"
+      >
+        <span className="shrink-0 text-muted">{icon}</span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-semibold text-text">{title}</span>
+          <span className="mt-0.5 block truncate text-xs text-muted">{summary}</span>
+        </span>
+        <ChevronDownIcon
+          className={cn(
+            'h-5 w-5 shrink-0 text-muted transition-transform duration-200',
+            open && 'rotate-180',
           )}
         />
       </button>
-    </div>
+      {open ? (
+        <div
+          id={`settings-sec-${id}-body`}
+          className="space-y-4 border-t border-border px-5 py-4"
+        >
+          {children}
+        </div>
+      ) : null}
+    </Card>
   )
 }
 
@@ -281,6 +400,10 @@ export function SettingsPage() {
     setChartStyle,
     setDailyTipPopup,
     setShowTipFab,
+    setShowSecondaryCurrencies,
+    setSecondaryRounding,
+    upsertSecondaryCurrency,
+    removeSecondaryCurrency,
     resetData,
     replaceState,
     replayOnboarding,
@@ -304,6 +427,91 @@ export function SettingsPage() {
   const [pendingText, setPendingText] = useState<string | null>(null)
   const [importPassword, setImportPassword] = useState('')
   const [unlockError, setUnlockError] = useState(false)
+  const [secondaryOpen, setSecondaryOpen] = useState(false)
+  const [secondaryEditingId, setSecondaryEditingId] = useState<string | null>(null)
+  const [secondaryCode, setSecondaryCode] = useState('')
+  const [secondaryRate, setSecondaryRate] = useState(1)
+  const [secondaryError, setSecondaryError] = useState<string | null>(null)
+  const [secondaryToRemove, setSecondaryToRemove] = useState<SecondaryCurrency | null>(null)
+  const secondaryRateInput = useNumberInput(secondaryRate, setSecondaryRate, {
+    maxDecimals: SECONDARY_MAX_DECIMALS,
+    locale,
+  })
+
+  // Secciones abiertas (persistidas): abiertas por defecto las frecuentes
+  // (interfaz, consejos, copias) y monedas secundarias solo si aún no hay.
+  const [openSections, setOpenSections] = useState<SettingsSectionId[]>(() =>
+    loadOpenSections([
+      'interface',
+      ...(state.settings.secondaryCurrencies.length === 0
+        ? (['secondary'] as SettingsSectionId[])
+        : []),
+      'tips',
+      'backups',
+    ]),
+  )
+  const isSectionOpen = (id: SettingsSectionId) => openSections.includes(id)
+  const toggleSection = (id: SettingsSectionId) => {
+    setOpenSections((previous) => {
+      const next = previous.includes(id)
+        ? previous.filter((section) => section !== id)
+        : [...previous, id]
+      try {
+        window.localStorage.setItem(OPEN_SECTIONS_KEY, JSON.stringify(next))
+      } catch {
+        /* sin almacenamiento: la elección dura solo esta visita */
+      }
+      return next
+    })
+  }
+  const goToSection = (id: SettingsSectionId) => {
+    if (!isSectionOpen(id)) toggleSection(id)
+    window.setTimeout(() => {
+      document
+        .getElementById(`settings-sec-${id}`)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }, 60)
+  }
+
+  const secondaryEditingItem = secondaryEditingId
+    ? (state.settings.secondaryCurrencies.find((item) => item.id === secondaryEditingId) ?? null)
+    : null
+
+  const closeSecondaryDialog = () => {
+    setSecondaryOpen(false)
+    setSecondaryEditingId(null)
+    setSecondaryCode('')
+    setSecondaryRate(1)
+    setSecondaryError(null)
+  }
+
+  /** Valida con mensaje específico (código, duplicado, límite, tasa) antes de guardar. */
+  const saveSecondary = () => {
+    const code = normalizeSecondaryCode(secondaryCode)
+    if (!code || !isValidRate(secondaryRate)) {
+      setSecondaryError(t('settings.secondaryInvalid'))
+      return
+    }
+    const duplicate = state.settings.secondaryCurrencies.some(
+      (item) => item.id !== secondaryEditingId && item.code === code,
+    )
+    if (duplicate) {
+      setSecondaryError(t('settings.secondaryDuplicate'))
+      return
+    }
+    if (!secondaryEditingId && state.settings.secondaryCurrencies.length >= MAX_SECONDARY_CURRENCIES) {
+      setSecondaryError(t('settings.secondaryLimit'))
+      return
+    }
+    const ok = secondaryEditingId
+      ? upsertSecondaryCurrency({ id: secondaryEditingId, code, rate: secondaryRate })
+      : upsertSecondaryCurrency({ code, rate: secondaryRate })
+    if (!ok) {
+      setSecondaryError(t('settings.secondaryInvalid'))
+      return
+    }
+    closeSecondaryDialog()
+  }
 
   const sizeBytes = getStateSize(state)
   const sizeText =
@@ -402,17 +610,46 @@ export function SettingsPage() {
     setImportSuccess(summary)
   }
 
+  const sectionLinks: { id: SettingsSectionId; label: string }[] = [
+    { id: 'interface', label: t('settings.sectionInterface') },
+    { id: 'secondary', label: t('settings.secondaryCurrencies') },
+    { id: 'appearance', label: t('settings.sectionAppearance') },
+    { id: 'tips', label: t('settings.sectionTips') },
+    { id: 'backups', label: t('settings.sectionBackups') },
+    { id: 'data', label: t('settings.storage') },
+    { id: 'app', label: t('settings.sectionApp') },
+  ]
+
   return (
-    <div className="animate-fade-up max-w-3xl space-y-4">
+    <div className="animate-fade-up space-y-4">
       <SectionHeader title={t('settings.title')} description={t('settings.subtitle')} />
 
-      {/* Interfaz */}
-      <Card className="space-y-4 p-5">
-        <div className="flex items-center gap-2">
-          <SlidersIcon className="h-4.5 w-4.5 text-muted" />
-          <h3 className="text-sm font-semibold text-text">{t('settings.sectionInterface')}</h3>
-        </div>
+      {/* Accesos rápidos: abren la sección y desplazan hasta ella. */}
+      <nav
+        aria-label={t('settings.title')}
+        className="no-scrollbar -mx-4 -mt-2 flex gap-2 overflow-x-auto px-4 pb-1"
+      >
+        {sectionLinks.map(({ id, label }) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => goToSection(id)}
+            className="min-h-11 shrink-0 rounded-full border border-border bg-surface px-3.5 text-sm font-medium text-muted transition hover:border-primary/40 hover:text-text"
+          >
+            {label}
+          </button>
+        ))}
+      </nav>
 
+      {/* Interfaz */}
+      <SettingsSection
+        id="interface"
+        title={t('settings.sectionInterface')}
+        summary={`${locale === 'es-419' ? t('gate.languageEs') : t('gate.languageEn')} · ${currency}`}
+        icon={<SlidersIcon className="h-4.5 w-4.5" />}
+        open={isSectionOpen('interface')}
+        onToggle={() => toggleSection('interface')}
+      >
         <Field label={t('settings.language')} hint={t('settings.languageHint')}>
           <SegmentedControl
             ariaLabel={t('settings.language')}
@@ -438,15 +675,232 @@ export function SettingsPage() {
             ))}
           </Select>
         </Field>
-      </Card>
+      </SettingsSection>
 
-      {/* Apariencia */}
-      <Card className="space-y-4 p-5">
-        <div className="flex items-center gap-2">
-          <SunIcon className="h-4.5 w-4.5 text-muted" />
-          <h3 className="text-sm font-semibold text-text">{t('settings.sectionAppearance')}</h3>
+      {/* Monedas secundarias */}
+      <SettingsSection
+        id="secondary"
+        title={t('settings.secondaryCurrencies')}
+        summary={`${state.settings.secondaryCurrencies.length} · ${
+          state.settings.showSecondaryCurrencies
+            ? t('settings.secondaryVisible')
+            : t('settings.secondaryHidden')
+        }`}
+        icon={<WalletIcon className="h-4.5 w-4.5" />}
+        open={isSectionOpen('secondary')}
+        onToggle={() => toggleSection('secondary')}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+          <p className="min-w-0 flex-1 basis-60 text-sm leading-relaxed text-muted">
+            {t('settings.secondaryHint')}
+          </p>
+          <Button
+            size="sm"
+            icon={<PlusIcon className="h-4 w-4" />}
+            onClick={() => {
+              setSecondaryEditingId(null)
+              setSecondaryCode('')
+              setSecondaryRate(1)
+              setSecondaryError(null)
+              setSecondaryOpen(true)
+            }}
+            disabled={state.settings.secondaryCurrencies.length >= MAX_SECONDARY_CURRENCIES}
+          >
+            {t('settings.secondaryAdd')}
+          </Button>
         </div>
 
+        <SettingsSwitch
+          label={t('settings.secondaryShow')}
+          hint={t('settings.secondaryRateAuto')}
+          checked={state.settings.showSecondaryCurrencies}
+          onChange={setShowSecondaryCurrencies}
+        />
+
+        <Field label={t('settings.secondaryRounding')}>
+          <SegmentedControl<SecondaryRounding>
+            ariaLabel={t('settings.secondaryRounding')}
+            value={state.settings.secondaryRounding}
+            onChange={setSecondaryRounding}
+            options={[
+              { value: 'smart', label: t('settings.themeAuto') },
+              { value: 'units', label: t('settings.secondaryRoundingUnits') },
+              { value: 'cents', label: t('settings.secondaryRoundingCents') },
+              { value: 'exact', label: t('settings.secondaryRoundingExact') },
+            ]}
+          />
+        </Field>
+
+        {state.settings.secondaryCurrencies.length === 0 ? (
+          <p className="text-sm text-muted">{t('settings.secondaryEmpty')}</p>
+        ) : (
+          <ul className="divide-y divide-border/70">
+            {state.settings.secondaryCurrencies.map((item) => (
+              <li key={item.id} className="flex items-center gap-3 py-3">
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium text-text">{item.code}</p>
+                  <p className="mt-0.5 break-words text-xs leading-relaxed text-muted">
+                    1 {currency} = {formatSecondaryValue(1, item, locale, state.settings.secondaryRounding)}
+                    {' · '}
+                    {formatSecondaryValue(100, item, locale, state.settings.secondaryRounding)}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  aria-label={t('settings.secondaryEdit', { code: item.code })}
+                  onClick={() => {
+                    setSecondaryEditingId(item.id)
+                    setSecondaryCode(item.code)
+                    setSecondaryRate(item.rate)
+                    setSecondaryError(null)
+                    setSecondaryOpen(true)
+                  }}
+                  className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-muted transition hover:bg-surface-2 hover:text-text"
+                >
+                  <PencilIcon className="h-4.5 w-4.5" />
+                </button>
+                <button
+                  type="button"
+                  aria-label={t('settings.secondaryRemove', { code: item.code })}
+                  onClick={() => setSecondaryToRemove(item)}
+                  className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-muted transition hover:bg-danger-soft hover:text-on-danger-soft"
+                >
+                  <TrashIcon className="h-4.5 w-4.5" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </SettingsSection>
+
+      {/* Moneda secundaria (dialogo) */}
+      {secondaryOpen && (
+        <Modal
+          open
+          onClose={closeSecondaryDialog}
+          title={secondaryEditingId
+            ? t('settings.secondaryEditDialogTitle', { code: secondaryCode || '' })
+            : t('settings.secondaryAddDialogTitle')}
+          description={secondaryEditingId
+            ? t('settings.secondaryEditDialogDesc', { code: secondaryCode || '' })
+            : t('settings.secondaryAddDialogDesc')}
+          footer={
+            <div className="flex justify-end gap-2">
+              <Button variant="ghost" onClick={closeSecondaryDialog}>
+                {t('common.cancel')}
+              </Button>
+              <Button
+                onClick={saveSecondary}
+                disabled={!secondaryCode.trim() || !isValidRate(secondaryRate)}
+              >
+                {secondaryEditingId
+                  ? t('settings.secondaryEdit', { code: secondaryCode || '' })
+                  : t('settings.secondaryAdd')}
+              </Button>
+            </div>
+          }
+        >
+          <div className="space-y-4">
+            <Field
+              label={t('settings.secondaryCode')}
+              hint={t('settings.secondaryCodeHint')}
+            >
+              <Input
+                id="secondary-code"
+                value={secondaryCode}
+                onChange={(event) => {
+                  setSecondaryCode(event.target.value)
+                  setSecondaryError(null)
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') saveSecondary()
+                }}
+                autoFocus
+                autoComplete="off"
+                autoCapitalize="characters"
+                autoCorrect="off"
+                spellCheck={false}
+                maxLength={12}
+                placeholder="USD"
+              />
+            </Field>
+
+            <Field
+              label={t('settings.secondaryRate', { primary: currency })}
+              hint={t('settings.secondaryRateHint')}
+            >
+              <Input
+                id="secondary-rate"
+                inputMode="decimal"
+                autoComplete="off"
+                onFocus={(event) => event.currentTarget.select()}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') saveSecondary()
+                }}
+                {...secondaryRateInput}
+              />
+            </Field>
+
+            {secondaryError && (
+              <p role="alert" className="text-sm font-medium text-danger">
+                {secondaryError}
+              </p>
+            )}
+
+            {secondaryEditingItem && (
+              <p className="text-xs leading-relaxed text-muted">
+                {t('settings.secondaryCurrentRate', {
+                  primary: currency,
+                  rate: new Intl.NumberFormat(locale, { maximumFractionDigits: 6 }).format(
+                    secondaryEditingItem.rate,
+                  ),
+                  secondary: secondaryEditingItem.code,
+                })}
+              </p>
+            )}
+          </div>
+        </Modal>
+      )}
+
+      {/* Confirmación de baja de moneda secundaria */}
+      <Modal
+        open={secondaryToRemove !== null}
+        onClose={() => setSecondaryToRemove(null)}
+        size="sm"
+        title={secondaryToRemove ? t('settings.secondaryRemove', { code: secondaryToRemove.code }) : ''}
+        footer={
+          <div className="flex justify-end gap-2">
+            <Button variant="ghost" onClick={() => setSecondaryToRemove(null)}>
+              {t('common.cancel')}
+            </Button>
+            <Button
+              variant="danger"
+              onClick={() => {
+                if (secondaryToRemove) removeSecondaryCurrency(secondaryToRemove.id)
+                setSecondaryToRemove(null)
+              }}
+            >
+              {t('common.delete')}
+            </Button>
+          </div>
+        }
+      >
+        <p className="text-sm leading-relaxed text-muted">
+          {secondaryToRemove
+            ? t('settings.secondaryRemoveConfirm', { code: secondaryToRemove.code })
+            : ''}
+        </p>
+      </Modal>
+
+      {/* Apariencia */}
+      <SettingsSection
+        id="appearance"
+        title={t('settings.sectionAppearance')}
+        summary={`${t(THEME_LABEL[state.settings.themeMode])} · ${t(ACCENT_LABEL[state.settings.accent])}`}
+        icon={<SunIcon className="h-4.5 w-4.5" />}
+        open={isSectionOpen('appearance')}
+        onToggle={() => toggleSection('appearance')}
+      >
         <Field label={t('settings.themeMode')} hint={t('settings.themeModeHint')}>
           <SegmentedControl<ThemeMode>
             ariaLabel={t('settings.themeMode')}
@@ -480,6 +934,39 @@ export function SettingsPage() {
           />
         </Field>
 
+      </SettingsSection>
+
+      {/* Visualizaciones */}
+      <SettingsSection
+        id="charts"
+        title={t('settings.sectionCharts')}
+        summary={t(CHART_META[state.settings.chartStyle].label)}
+        icon={<BarChartIcon className="h-4.5 w-4.5" />}
+        open={isSectionOpen('charts')}
+        onToggle={() => toggleSection('charts')}
+      >
+        <Field label={t('settings.chartStyle')} hint={t('settings.chartStyleHint')}>
+          <ChartStylePicker
+            label={t('settings.chartStyle')}
+            value={state.settings.chartStyle}
+            onChange={setChartStyle}
+          />
+        </Field>
+      </SettingsSection>
+
+      {/* Consejos y botón flotante */}
+      <SettingsSection
+        id="tips"
+        title={t('settings.sectionTips')}
+        summary={`${t('settings.dailyTip')}: ${
+          state.settings.dailyTipPopup ? t('common.active') : t('common.inactive')
+        } · ${t('settings.tipFab')}: ${
+          state.settings.showTipFab ? t('common.active') : t('common.inactive')
+        }`}
+        icon={<BulbIcon className="h-4.5 w-4.5" />}
+        open={isSectionOpen('tips')}
+        onToggle={() => toggleSection('tips')}
+      >
         <SettingsSwitch
           label={t('settings.dailyTip')}
           hint={t('settings.dailyTipHint')}
@@ -492,55 +979,21 @@ export function SettingsPage() {
           checked={state.settings.showTipFab}
           onChange={setShowTipFab}
         />
-      </Card>
+      </SettingsSection>
 
-      {/* Visualizaciones */}
-      <Card className="space-y-4 p-5">
-        <div className="flex items-center gap-2">
-          <BarChartIcon className="h-4.5 w-4.5 text-muted" />
-          <h3 className="text-sm font-semibold text-text">{t('settings.sectionCharts')}</h3>
-        </div>
-
-        <Field label={t('settings.chartStyle')} hint={t('settings.chartStyleHint')}>
-          <ChartStylePicker
-            label={t('settings.chartStyle')}
-            value={state.settings.chartStyle}
-            onChange={setChartStyle}
-          />
-        </Field>
-      </Card>
-
-      {/* Datos locales */}
-      <Card className="space-y-4 p-5">
-        <div className="flex items-center gap-2">
-          <ShieldIcon className="h-4.5 w-4.5 text-success" />
-          <h3 className="text-sm font-semibold text-text">{t('settings.storage')}</h3>
-        </div>
-        <p className="-mt-1 text-sm leading-relaxed text-muted">{t('settings.storageHint')}</p>
-
-        <dl className="grid grid-cols-2 gap-3">
-          <div className="rounded-2xl bg-surface-2 p-3.5">
-            <dt className="text-xs text-muted">{t('settings.storageUsed')}</dt>
-            <dd className="mt-1 text-sm font-semibold text-text">{sizeText}</dd>
-          </div>
-          <div className="rounded-2xl bg-surface-2 p-3.5">
-            <dt className="text-xs text-muted">{t('settings.lastSaved')}</dt>
-            <dd className="mt-1 truncate text-sm font-semibold text-text">
-              {savedAt ? formatDateTime(savedAt) : t('settings.neverSaved')}
-            </dd>
-          </div>
-        </dl>
-
-        <div className="rounded-2xl border border-warning/35 bg-warning-soft/55 p-4">
-          <p className="flex items-center gap-2 text-sm font-semibold text-on-warning-soft">
-            <AlertTriangleIcon className="h-4.5 w-4.5" />
-            {t('settings.storageWarningTitle')}
-          </p>
-          <p className="mt-1.5 text-sm leading-relaxed text-muted">
-            {t('settings.storageWarning')}
-          </p>
-        </div>
-
+      {/* Copias de seguridad */}
+      <SettingsSection
+        id="backups"
+        title={t('settings.sectionBackups')}
+        summary={
+          savedAt
+            ? `${t('settings.lastSaved')}: ${formatDateTime(savedAt)}`
+            : t('settings.neverSaved')
+        }
+        icon={<DownloadIcon className="h-4.5 w-4.5" />}
+        open={isSectionOpen('backups')}
+        onToggle={() => toggleSection('backups')}
+      >
         {importSuccess ? (
           <div
             role="status"
@@ -557,20 +1010,20 @@ export function SettingsPage() {
           </div>
         ) : null}
 
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid gap-3">
           <div className="rounded-2xl border border-border p-4">
             <p className="text-sm font-semibold text-text">{t('settings.exportTitle')}</p>
             <p className="mt-1 text-sm leading-relaxed text-muted">{t('settings.exportHint')}</p>
-            <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-surface-2 px-2.5 py-1 text-[11px] font-medium text-muted">
+            <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-surface-2 px-2.5 py-1 text-xs font-medium text-muted">
               <ShieldIcon className="h-3.5 w-3.5 text-success" />
               {t('settings.exportFormat')}
             </p>
-            <label className="mt-3 flex cursor-pointer items-center gap-2 text-sm text-text">
+            <label className="mt-2 flex min-h-11 cursor-pointer items-center gap-2.5 py-1 text-sm text-text">
               <input
                 type="checkbox"
                 checked={encryptExport}
                 onChange={(event) => setEncryptExport(event.target.checked)}
-                className="h-4 w-4 accent-primary"
+                className="h-5 w-5 shrink-0 accent-primary"
               />
               {t('settings.exportEncrypt')}
             </label>
@@ -610,7 +1063,7 @@ export function SettingsPage() {
           <div className="rounded-2xl border border-border p-4">
             <p className="text-sm font-semibold text-text">{t('settings.importTitle')}</p>
             <p className="mt-1 text-sm leading-relaxed text-muted">{t('settings.importHint')}</p>
-            <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-surface-2 px-2.5 py-1 text-[11px] font-medium text-muted">
+            <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-surface-2 px-2.5 py-1 text-xs font-medium text-muted">
               <ShieldIcon className="h-3.5 w-3.5 text-success" />
               {t('settings.importSignatureHint')}
             </p>
@@ -633,6 +1086,42 @@ export function SettingsPage() {
           </div>
         </div>
 
+      </SettingsSection>
+
+      {/* Datos locales */}
+      <SettingsSection
+        id="data"
+        title={t('settings.storage')}
+        summary={`${t('settings.storageUsed')}: ${sizeText}`}
+        icon={<ShieldIcon className="h-4.5 w-4.5" />}
+        open={isSectionOpen('data')}
+        onToggle={() => toggleSection('data')}
+      >
+        <p className="text-sm leading-relaxed text-muted">{t('settings.storageHint')}</p>
+
+        <dl className="grid gap-3 min-[420px]:grid-cols-2">
+          <div className="rounded-2xl bg-surface-2 p-3.5">
+            <dt className="text-xs text-muted">{t('settings.storageUsed')}</dt>
+            <dd className="mt-1 text-sm font-semibold text-text">{sizeText}</dd>
+          </div>
+          <div className="rounded-2xl bg-surface-2 p-3.5">
+            <dt className="text-xs text-muted">{t('settings.lastSaved')}</dt>
+            <dd className="mt-1 truncate text-sm font-semibold text-text">
+              {savedAt ? formatDateTime(savedAt) : t('settings.neverSaved')}
+            </dd>
+          </div>
+        </dl>
+
+        <div className="rounded-2xl border border-warning/35 bg-warning-soft/55 p-4">
+          <p className="flex items-center gap-2 text-sm font-semibold text-on-warning-soft">
+            <AlertTriangleIcon className="h-4.5 w-4.5" />
+            {t('settings.storageWarningTitle')}
+          </p>
+          <p className="mt-1.5 text-sm leading-relaxed text-muted">
+            {t('settings.storageWarning')}
+          </p>
+        </div>
+
         <div className="rounded-2xl border border-danger/30 bg-danger-soft/50 p-4">
           <p className="text-sm font-semibold text-on-danger-soft">{t('settings.resetTitle')}</p>
           <p className="mt-1 text-sm leading-relaxed text-on-danger-soft/80">
@@ -642,12 +1131,17 @@ export function SettingsPage() {
             {t('settings.resetAction')}
           </Button>
         </div>
-      </Card>
+      </SettingsSection>
 
       {/* Aplicación */}
-      <Card className="space-y-4 p-5">
-        <h3 className="text-sm font-semibold text-text">{t('settings.sectionApp')}</h3>
-
+      <SettingsSection
+        id="app"
+        title={t('settings.sectionApp')}
+        summary={`v${APP_VERSION}`}
+        icon={<LayersIcon className="h-4.5 w-4.5" />}
+        open={isSectionOpen('app')}
+        onToggle={() => toggleSection('app')}
+      >
         {promptEvent ? (
           <div className="rounded-2xl border border-primary/30 bg-primary-soft/50 p-4">
             <p className="text-sm font-semibold text-text">{t('settings.installTitle')}</p>
@@ -687,7 +1181,7 @@ export function SettingsPage() {
         <p className="border-t border-border pt-3 text-xs text-muted">
           {t('settings.version')} {APP_VERSION} · {t('common.appName')}
         </p>
-      </Card>
+      </SettingsSection>
 
       {pendingText && !preview ? (
         <Modal
@@ -784,7 +1278,7 @@ export function SettingsPage() {
                   <p className="figure text-sm font-semibold text-text">
                     {preview.state.categories.length}
                   </p>
-                  <p className="mt-0.5 text-[10px] leading-tight text-muted">
+                  <p className="mt-0.5 text-xs leading-tight text-muted">
                     {t('settings.importCategories', {
                       count: preview.state.categories.length,
                     })}
@@ -794,7 +1288,7 @@ export function SettingsPage() {
                   <p className="figure text-sm font-semibold text-text">
                     {preview.state.goals.length}
                   </p>
-                  <p className="mt-0.5 text-[10px] leading-tight text-muted">
+                  <p className="mt-0.5 text-xs leading-tight text-muted">
                     {t('settings.importGoals', { count: preview.state.goals.length })}
                   </p>
                 </div>
@@ -802,7 +1296,7 @@ export function SettingsPage() {
                   <p className="figure text-sm font-semibold text-text">
                     {preview.state.budgets.length}
                   </p>
-                  <p className="mt-0.5 text-[10px] leading-tight text-muted">
+                  <p className="mt-0.5 text-xs leading-tight text-muted">
                     {t('settings.importMonths', { count: preview.state.budgets.length })}
                   </p>
                 </div>

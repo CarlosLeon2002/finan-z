@@ -90,22 +90,24 @@ export function AllocationGauge({
     <div
       role="img"
       aria-label={ariaSummary}
-      className={cn('relative mx-auto h-full min-h-48 w-full', className)}
+      className={cn('relative mx-auto h-full min-h-48 w-full [container-type:inline-size]', className)}
     >
       <Doughnut data={data} options={options} />
       <div className="pointer-events-none absolute inset-0 grid place-items-center pb-4">
-        <div className="max-w-[62%] text-center">
+        <div className="max-w-[54%] text-center">
           <p
             key={centerValue}
-            className="figure animate-pop text-3xl font-semibold leading-none tracking-tight text-primary-strong sm:text-4xl"
+            className="figure animate-pop text-[clamp(1rem,4.6cqw,1.4rem)] font-semibold leading-tight tracking-tight text-primary-strong [overflow-wrap:anywhere]"
           >
             {centerValue}
           </p>
-          <p className="mt-2 text-sm text-muted">{centerLabel}</p>
+          <p className="mt-2 text-[clamp(0.75rem,3.4cqw,0.875rem)] text-muted">{centerLabel}</p>
           {centerSub ? (
             <>
               <span aria-hidden="true" className="mx-auto mt-2.5 block h-px w-10 bg-border" />
-              <p className="mt-2 text-xs text-muted">{centerSub}</p>
+              <p className="mt-2 break-words text-[clamp(0.65rem,2.6cqw,0.72rem)] leading-snug text-muted">
+                {centerSub}
+              </p>
             </>
           ) : null}
         </div>

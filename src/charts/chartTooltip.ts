@@ -19,11 +19,15 @@ import type { ChartPalette } from './chartTheme'
 
 const HOSTS = new WeakMap<Chart, HTMLDivElement>()
 const ALIVE_HOSTS = new Set<HTMLDivElement>()
+/** Canvas registrados: un toque SOBRE la gráfica debe poder mostrar su
+ *  tooltip; solo el toque fuera (o el scroll) lo cierra. */
+const CHART_CANVASES = new Set<HTMLCanvasElement>()
 let dismissersInstalled = false
 /**
  * Tras esconderlo, Chart.js puede volver a llamarnos en el mismo gesto (al
  * hacer scroll re-renderiza el tooltip). Con esta marca el handler externo
- * no lo vuelve a mostrar hasta que el puntero se mueve de nuevo.
+ * no lo vuelve a mostrar hasta el próximo gesto válido: mover el ratón,
+ * tocar de nuevo la gráfica o un nuevo hover de lápiz/ratón.
  */
 let tooltipSuppressed = false
 
@@ -36,11 +40,27 @@ function ensureDismissers() {
   if (dismissersInstalled || typeof document === 'undefined') return
   dismissersInstalled = true
   document.addEventListener('scroll', dismissAllTooltips, { capture: true, passive: true })
-  document.addEventListener('pointerdown', dismissAllTooltips, { capture: true, passive: true })
+  document.addEventListener(
+    'pointerdown',
+    (event) => {
+      // Toque sobre un canvas: Chart.js mostrará el tooltip en este gesto.
+      // Toque en cualquier otro sitio: cerrar y no reabrir hasta el próximo.
+      if (event.target instanceof HTMLCanvasElement && CHART_CANVASES.has(event.target)) {
+        tooltipSuppressed = false
+      } else {
+        dismissAllTooltips()
+      }
+    },
+    { capture: true, passive: true },
+  )
   document.addEventListener(
     'pointermove',
-    () => {
-      tooltipSuppressed = false
+    (event) => {
+      // El arrastre táctil también emite pointermove: no debe «des-suprimir»
+      // el tooltip mientras la página se desplaza bajo el dedo.
+      if (event.pointerType === 'mouse' || event.pointerType === 'pen') {
+        tooltipSuppressed = false
+      }
     },
     { capture: true, passive: true },
   )
@@ -62,6 +82,7 @@ export const chartTooltipCleanup: Plugin = {
       ALIVE_HOSTS.delete(host)
     }
     HOSTS.delete(chart)
+    CHART_CANVASES.delete(chart.canvas)
   },
 }
 
@@ -88,6 +109,7 @@ function hostFor(chart: Chart): HTMLDivElement {
   document.body.appendChild(host)
   HOSTS.set(chart, host)
   ALIVE_HOSTS.add(host)
+  CHART_CANVASES.add(chart.canvas)
   ensureDismissers()
   return host
 }
@@ -180,8 +202,13 @@ export function createExternalTooltip(
     // Si no cabe arriba del punto, se muestra debajo (con la flecha arriba).
     const below = anchorY - ownRect.height - gap < padding
 
+    // Clamp vertical: debajo tampoco puede salirse por abajo (dock/FAB).
+    const wantedTop = below ? anchorY + gap : anchorY - gap
+    const maxTop = Math.max(padding, window.innerHeight - ownRect.height - padding)
+    const top = below ? Math.min(wantedTop, maxTop) : wantedTop
+
     host.style.left = `${left}px`
-    host.style.top = `${below ? anchorY + gap : anchorY - gap}px`
+    host.style.top = `${top}px`
     host.classList.toggle('is-below', below)
   }
 }

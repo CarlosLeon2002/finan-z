@@ -45,7 +45,7 @@ export function SegmentedControl<T extends string>({
             aria-pressed={isActive}
             onClick={() => onChange(option.value)}
             className={cn(
-              'flex min-h-11 min-w-0 flex-auto items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-[13px] font-medium transition-all sm:min-h-0 sm:px-3 sm:text-sm',
+              'flex min-h-11 min-w-0 flex-auto items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-sm font-medium transition-all',
               isActive
                 ? 'bg-surface text-primary-strong shadow-sm'
                 : 'text-muted hover:text-text',

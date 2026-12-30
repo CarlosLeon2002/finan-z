@@ -61,7 +61,7 @@ export function Badge({ tone = 'neutral', children, className }: BadgeProps) {
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium leading-relaxed',
+        'inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium leading-relaxed',
         BADGE_CLASS[tone],
         className,
       )}
@@ -87,7 +87,7 @@ export function Chip({ selected, onClick, icon, children, className }: ChipProps
       aria-pressed={selected}
       onClick={onClick}
       className={cn(
-        'inline-flex min-h-11 items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-medium transition-all sm:min-h-0',
+        'inline-flex min-h-11 items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-medium transition-all',
         selected
           ? 'border-primary bg-primary-soft text-on-primary-soft'
           : 'border-border bg-surface text-muted hover:border-primary/40 hover:text-text',

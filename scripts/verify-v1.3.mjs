@@ -177,6 +177,7 @@ try {
 
   // v1.3.3.5: ingreso rápido desde la barra de mes, sin tocar la gráfica.
   await page.click('button[aria-label^="Ingreso de este mes"]')
+  await sleep(300)
   await page.waitForSelector('#month-income-dialog', { timeout: 5000 })
   await page.evaluate(() => {
     const input = document.querySelector('#month-income-dialog')

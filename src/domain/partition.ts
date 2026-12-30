@@ -60,7 +60,7 @@ export function createCategory(
   preset: CategoryPreset,
   amount = 0,
   overrides: Partial<
-    Pick<ExpenseCategory, 'label' | 'emoji' | 'color' | 'paid' | 'date'>
+    Pick<ExpenseCategory, 'label' | 'emoji' | 'color' | 'paid' | 'date' | 'currency'>
   > = {},
 ): ExpenseCategory {
   const meta = PRESET_META[preset]
@@ -71,6 +71,7 @@ export function createCategory(
     emoji: overrides.emoji ?? meta.emoji,
     color: overrides.color ?? meta.color,
     amount,
+    ...(overrides.currency ? { currency: overrides.currency } : {}),
     paid: overrides.paid ?? false,
     date: overrides.date ?? todayISO(),
   }

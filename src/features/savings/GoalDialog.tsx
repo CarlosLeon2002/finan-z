@@ -17,6 +17,12 @@ import { cn } from '../../lib/cn'
 import type { GoalHorizon, PayFrequency, SavingsGoal } from '../../types'
 import { TERM_LABEL_KEY } from '../../i18n/keys'
 import { Button } from '../../components/ui/Button'
+import { CurrencySelector } from '../../components/ui/CurrencySelector'
+import {
+  SECONDARY_MAX_DECIMALS,
+  toDisplayAmount,
+  toPrimaryAmount,
+} from '../../domain/secondaryCurrencies'
 import { AffixedInput, Field, Input, Select } from '../../components/ui/Field'
 import { Chip } from '../../components/ui/Feedback'
 import { CheckIcon } from '../../components/ui/Icon'
@@ -113,7 +119,7 @@ interface GoalDialogProps {
 
 /** Alta y edición de metas: objetivo, monto, duración y método recomendado. */
 export function GoalDialog({ open, goal, onClose, onSave }: GoalDialogProps) {
-  const { t, currencySymbol, formatDuration, formatDate } = useI18n()
+  const { t, currencySymbol, formatDuration, formatDate, locale } = useI18n()
   const { state } = useAppState()
 
   const [fields, setFields] = useState<Omit<SavingsGoal, 'horizon'>>(() => goal ?? createDraftGoal())
@@ -121,6 +127,12 @@ export function GoalDialog({ open, goal, onClose, onSave }: GoalDialogProps) {
     toHorizonDraft(goal?.horizon ?? { mode: 'calendar', unit: 'months', value: 3 }, state.income),
   )
   const [showCatalog, setShowCatalog] = useState(false)
+  const primaryCurrency = state.settings.currency
+  const secondaries = state.settings.secondaryCurrencies
+  // Denominación visible de los montos; lo guardado sigue siendo el canónico.
+  const [displayCurrency, setDisplayCurrency] = useState<string>(
+    () => (goal?.currency ?? primaryCurrency).toUpperCase(),
+  )
 
   // Al abrir el formulario se reinicia desde la meta (o se crea un borrador).
   const formKey = open ? (goal?.id ?? 'new') : null
@@ -130,29 +142,45 @@ export function GoalDialog({ open, goal, onClose, onSave }: GoalDialogProps) {
     if (open) {
       const next = goal ?? createDraftGoal()
       setFields(next)
+      setDisplayCurrency((goal?.currency ?? primaryCurrency).toUpperCase())
       setHorizonDraft(toHorizonDraft(next.horizon, state.income))
       setShowCatalog(false)
     }
   }
 
-  const target = useNumberInput(fields.targetAmount, (value) =>
-    setFields((previous) => ({ ...previous, targetAmount: value })),
+  const amountInputOptions = {
+    // En secundaria se escribe con máx. 4 decimales; en la principal, como siempre.
+    maxDecimals:
+      displayCurrency === primaryCurrency ? 6 : SECONDARY_MAX_DECIMALS,
+    locale,
+  }
+  const target = useNumberInput(
+    toDisplayAmount(fields.targetAmount, displayCurrency, primaryCurrency, secondaries),
+    (value) =>
+      setFields((previous) => ({
+        ...previous,
+        targetAmount: toPrimaryAmount(value, displayCurrency, primaryCurrency, secondaries),
+      })),
+    amountInputOptions,
   )
-  const initial = useNumberInput(fields.initialAmount, (value) =>
-    setFields((previous) => ({ ...previous, initialAmount: value })),
+  const initial = useNumberInput(
+    toDisplayAmount(fields.initialAmount, displayCurrency, primaryCurrency, secondaries),
+    (value) =>
+      setFields((previous) => ({
+        ...previous,
+        initialAmount: toPrimaryAmount(value, displayCurrency, primaryCurrency, secondaries),
+      })),
+    amountInputOptions,
   )
   const duration = useNumberInput(horizonDraft.calendar.value, (value) =>
-    setHorizonDraft((previous) => ({ ...previous, calendar: { ...previous.calendar, value } })),
-  )
+    setHorizonDraft((previous) => ({ ...previous, calendar: { ...previous.calendar, value } })), { locale })
   const payments = useNumberInput(horizonDraft.payday.payments, (value) =>
-    setHorizonDraft((previous) => ({ ...previous, payday: { ...previous.payday, payments: value } })),
-  )
+    setHorizonDraft((previous) => ({ ...previous, payday: { ...previous.payday, payments: value } })), { locale })
   const interval = useNumberInput(horizonDraft.payday.customIntervalDays, (value) =>
     setHorizonDraft((previous) => ({
       ...previous,
       payday: { ...previous.payday, customIntervalDays: value },
-    })),
-  )
+    })), { locale })
 
   const horizon = toHorizon(horizonDraft)
   const term = useMemo(() => classifyTerm(horizonDays(horizon)), [horizon])
@@ -176,6 +204,7 @@ export function GoalDialog({ open, goal, onClose, onSave }: GoalDialogProps) {
     onSave({
       ...fields,
       title: fields.title.trim() || t(objective.titleKey),
+      currency: displayCurrency === primaryCurrency ? undefined : displayCurrency,
       methodId: effectiveMethodId,
       horizon,
     })
@@ -228,6 +257,12 @@ export function GoalDialog({ open, goal, onClose, onSave }: GoalDialogProps) {
           </div>
         </Field>
 
+        <CurrencySelector
+          id="goal-currency"
+          value={displayCurrency}
+          onChange={setDisplayCurrency}
+        />
+
         <div className="grid gap-5 sm:grid-cols-2">
           <Field
             label={t('savings.targetAmount')}
@@ -237,7 +272,7 @@ export function GoalDialog({ open, goal, onClose, onSave }: GoalDialogProps) {
             <AffixedInput
               id="goal-target"
               inputMode="decimal"
-              prefix={currencySymbol}
+              prefix={displayCurrency === primaryCurrency ? currencySymbol : displayCurrency}
               value={target.value}
               onChange={target.onChange}
               placeholder="0"
@@ -248,7 +283,7 @@ export function GoalDialog({ open, goal, onClose, onSave }: GoalDialogProps) {
             <AffixedInput
               id="goal-initial"
               inputMode="decimal"
-              prefix={currencySymbol}
+              prefix={displayCurrency === primaryCurrency ? currencySymbol : displayCurrency}
               value={initial.value}
               onChange={initial.onChange}
               placeholder="0"
@@ -313,7 +348,7 @@ export function GoalDialog({ open, goal, onClose, onSave }: GoalDialogProps) {
               </div>
             </Field>
           ) : (
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid gap-3 sm:grid-cols-2">
               <Field label={t('partition.payFrequency')} htmlFor="goal-frequency">
                 <Select
                   id="goal-frequency"
@@ -341,6 +376,7 @@ export function GoalDialog({ open, goal, onClose, onSave }: GoalDialogProps) {
                     id="goal-interval"
                     type="number"
                     min={1}
+                    inputMode="numeric"
                     value={interval.value}
                     onChange={interval.onChange}
                   />
